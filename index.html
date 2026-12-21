@@ -222,6 +222,16 @@ dialog{border-radius:26px;border:0;box-shadow:0 20px 60px #0004}
 .sb.r{background:radial-gradient(circle at 32% 25%,#ffc451,#e95d0f 85%);color:#fff}
 .sum .note{margin:10px 0 0;text-align:center}
 @media(max-width:600px){.mcard h4{font-size:12.5px;letter-spacing:0}.months{gap:8px}}
+
+/* compteurs en bulles */
+#cpCard .sbs,#rttCard .sbs{margin:6px 0 16px}
+#cpCard .grid4{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 8px}
+#cpCard .k{background:none;border:0;box-shadow:none;padding:0;text-align:center;display:flex;flex-direction:column;align-items:center}
+#cpCard .k strong{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font-size:22px;margin:4px 0;background:#fff6ee;border:2px solid #ffcfa8;color:#b9480c}
+#cpCard .k.alert strong{border-color:#c62828;color:#c62828}
+#cpCard .k em{font-size:12px}
+.sb b.neg{color:#fff;text-decoration:underline}
+.mcard .mcp b{font-size:24px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -261,7 +271,7 @@ dialog{border-radius:26px;border:0;box-shadow:0 20px 60px #0004}
       <article class="card" id="cpCard">
         <h3>Congés payés</h3>
         <p class="hint" id="cpHint"></p>
-        <div class="big"><b id="cpSolde">–</b><span>jours de solde à date</span></div>
+        <div class="sbs"><div class="sb a"><b id="cpTot">–</b><span>acquis</span></div><div class="sb p"><b id="cpPris">–</b><span>pris</span></div><div class="sb r"><b id="cpSolde">–</b><span>restant</span></div></div>
         <button type="button" class="barbtn" id="cpBarBtn" aria-expanded="false" aria-controls="cpDetail" title="Voir le détail"><span class="bar" id="cpBar"></span></button>
         <div class="detail" id="cpDetail" hidden></div>
         <div class="legend"><span><i style="background:var(--sky)"></i>Acquis disponibles</span><span><i style="background:var(--soft)"></i>En cours d'acquisition</span><span><i style="background:var(--ink)"></i>Posés</span></div>
@@ -277,8 +287,8 @@ dialog{border-radius:26px;border:0;box-shadow:0 20px 60px #0004}
         <div class="yr"><button class="small" id="yPrev" aria-label="Année précédente">‹</button><strong id="yLbl"></strong><button class="small" id="yNext" aria-label="Année suivante">›</button></div>
         <h3>RTT</h3>
         <p class="hint" id="rttHint"></p>
-        <div class="big"><b id="rttSolde">–</b><span>RTT restant à poser</span></div>
-        <div class="grid4">
+        <div class="sbs"><div class="sb a"><b id="rttTot">–</b><span>acquis</span></div><div class="sb p"><b id="rttPris">–</b><span>pris</span></div><div class="sb r"><b id="rttSolde">–</b><span>restant</span></div></div>
+        <div class="grid4" hidden>
           <div class="k"><small>RTT acquis</small><strong id="rttAcq">–</strong><em id="rttAcqE"></em></div>
           <div class="k"><small>RTT posés</small><strong id="rttPos">–</strong><em id="rttPosE"></em></div>
         </div>
@@ -487,7 +497,7 @@ function render(){
   const c=cpState(),t=today();
   $('periodline').textContent=`Aujourd'hui ${fr(t)}`;
   $('cpHint').textContent='Acquis = débloqué durant n-1. En cours = en cours d’acquisition.';
-  $('hbCp').textContent=fmt(c.solde);const so=$('cpSolde');so.textContent=fmt(c.solde);so.className=c.solde<0?'neg':'';
+  $('hbCp').textContent=fmt(c.solde);$('cpTot').textContent=fmt(c.n1+c.enc);$('cpPris').textContent=fmt(c.pos);const so=$('cpSolde');so.textContent=fmt(c.solde);so.className=c.solde<0?'neg':'';
   $('cpAcq').textContent=fmt(c.n1);$('cpAcqE').textContent=`reste ${fmt(Math.max(c.n1rest,0))} après les CP posés`;
   $('cpPos').textContent=fmt(c.pos);$('cpPosE').textContent=`${fmt(c.pris)} pris · ${fmt(c.avenir)} à venir`+(c.pend?` · ${fmt(c.pend)} en attente`:'');
   $('cpEnc').textContent=fmt(c.enc);$('cpEncE').textContent=`${fmt(c.encFin)} au ${fr(c.cur.end)}`;
@@ -502,20 +512,20 @@ function render(){
   const y=rttYear??t.getFullYear(),r=rttYearState(y);
   $('yLbl').textContent=y;
   $('rttHint').textContent=`${fmt(s.rttQ)} RTT par trimestre civil, acquis le 1er jour du trimestre`+` · à poser avant le 31/12/${y}.`;
-  $('hbRtt').textContent=fmt(r.solde);const rs=$('rttSolde');rs.textContent=fmt(r.solde);rs.className=r.solde<0?'neg':'';
+  $('hbRtt').textContent=fmt(r.solde);$('rttTot').textContent=fmt(r.acq);$('rttPris').textContent=fmt(r.pos);const rs=$('rttSolde');rs.textContent=fmt(r.solde);rs.className=r.solde<0?'neg':'';
   $('rttAcq').textContent=fmt(r.acq);$('rttAcqE').textContent=`${fmt(r.full)} sur l'année`;
   $('rttPos').textContent=fmt(r.pos);$('rttPosE').textContent=r.solde<0?`${fmt(-r.solde)} posé(s) par anticipation`:'sur l’année '+y;
   $('quarters').innerHTML=r.qs.map(q=>`<div class="q ${q.acq?'on':''} ${q.pos?'used':''}">T${q.q+1}<b>${q.eligible?fmt(q.pos)+' / '+fmt(settings.rttQ):'–'}</b>${!q.eligible?'avant entrée':q.futur?'à venir':'acquis'}</div>`).join('');
   // grille des mois (juin -> mai)
   const P=periodOf(new Date(c.cur.start.getFullYear()+gridOff,c.cur.start.getMonth(),1));
-  $('friseTitle').textContent=`Période ${P.label}`;$('friseHint').textContent=`Du ${fr(P.start)} au ${fr(P.end)} : CP pris par mois. Les pastilles indiquent les jours posés.`;
+  $('friseTitle').textContent=`Période ${P.label}`;$('friseHint').textContent=`Du ${fr(P.start)} au ${fr(P.end)} : jours posés par mois. Les pastilles indiquent les jours de CP.`;
   $('frise').innerHTML=[...Array(12)].map((_,i)=>{const s0=new Date(P.start.getFullYear(),P.start.getMonth()+i,1),e0=addD(new Date(s0.getFullYear(),s0.getMonth()+1,1),-1);
     const ls=leaves.filter(l=>active(l));const sum=ty=>ls.filter(l=>l.type===ty).reduce((n,l)=>n+daysOf(l,s0,e0),0);
     const cp=sum('CP'),rtt=sum('RTT'),au=sum('AUTRE');
     const days=[];ls.filter(l=>l.type==='CP').forEach(l=>{let a=parse(l.start),z=parse(l.end||l.start);if(a<s0)a=s0;if(z>e0)z=e0;for(let d=a;d<=z;d=addD(d,1))if(isWork(d))days.push(d.getDate())});
     const now=s0.getMonth()===t.getMonth()&&s0.getFullYear()===t.getFullYear();
-    const extra=[rtt?fmt(rtt)+' RTT':'',au?fmt(au)+' autre':''].filter(Boolean).join(' · ');
-    return `<div class="mcard m${i%6}${now?' now':''}" title="${MOIS[s0.getMonth()]} ${s0.getFullYear()} : ${fmt(cp)} CP pris"><h4>${MOIS[s0.getMonth()].toUpperCase()}<small>${s0.getFullYear()}</small></h4><div class="mcp"><b>${fmt(cp)}</b><span>CP pris</span></div><div class="dchips">${[...new Set(days)].sort((x,y)=>x-y).map(d=>`<i>${d}</i>`).join('')}</div>${extra?`<p>${extra}</p>`:''}</div>`}).join('');
+    
+    const parts=[[cp,'CP'],[rtt,'RTT'],[au,'autre']].filter(x=>x[0]);return `<div class="mcard m${i%6}${now?' now':''}"><h4>${MOIS[s0.getMonth()].toUpperCase()}<small>${s0.getFullYear()}</small></h4>${parts.length?parts.map(([v,n])=>`<div class="mcp"><b>${fmt(v)}</b><span>${n}</span></div>`).join(''):'<div class="mcp"><b>0</b></div>'}<div class="dchips">${[...new Set(days)].sort((x,y)=>x-y).map(d=>`<i>${d}</i>`).join('')}</div></div>`}).join('');
   renderHist();preview();
 }
 const typeLbl=l=>l.type==='AUTRE'?(l.label||'Autre'):l.type==='CP'?'CP':'RTT';
