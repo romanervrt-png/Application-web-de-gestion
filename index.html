@@ -239,7 +239,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const MC=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
-const DEF={nom:'',prenom:'',entry:'',societe:'',service:'',respNom:'',respMail:'',cc:'',startMonth:6,annual:25,rttQ:1,adj:0,rttCarry:false,report:'',cpBefore:0,rttBefore:0};
+const DEF={nom:'',prenom:'',entry:'',societe:'',service:'',respNom:'',respMail:'',cc:'',startMonth:6,annual:25,rttQ:1,adj:0,rttCarry:false,report:25,cpBefore:0,rttBefore:0};
 let settings={...DEF},leaves=[],db=null,filter='tous',rttYear=null,lastSend=null;
 
 /* ---------- dates ---------- */
