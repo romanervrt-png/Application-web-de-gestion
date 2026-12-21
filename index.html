@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mes congés CP et RTT – DMF</title>
-<meta name="claude:search" content="Application personnelle de suivi des congés payés et des RTT : compteurs de CP acquis, posés, en cours d'acquisition et anticipés, RTT acquis par trimestre et posés. On y pose une demande de congés, l'application compte les jours ouvrés, génère le formulaire de demande en PDF et prépare le mail pour la responsable. Fond blanc aux couleurs DMF (orange et gris foncé), chiffres en grand, frise des mois de la période.">
+<title>Mes congés CP et RTT</title>
+<meta name="claude:search" content="Application personnelle de suivi des congés payés et des RTT : compteurs de CP acquis, posés, en cours d'acquisition et anticipés, RTT acquis par trimestre et posés. On y pose une demande de congés, l'application compte les jours ouvrés, génère le formulaire de demande en PDF et prépare le mail pour la responsable. Fond blanc, orange et gris foncé, chiffres en grand, frise des mois de la période.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e95d0f">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -189,7 +189,7 @@ footer{padding:24px 0 40px;color:var(--mute);font-size:13px;border-top:1px solid
   <h2>Envoyer la demande</h2>
   <p class="note" id="sendSummary"></p>
   <ol class="steps">
-    <li><strong>Destinataires</strong><div class="form" style="margin-top:8px"><div><label for="mTo">À</label><input type="email" id="mTo" autocomplete="off"></div><div><label for="mCc">Copie (cc), séparer par des virgules</label><input id="mCc" autocomplete="off" placeholder="prenom.nom@gsf.fr"></div></div></li>
+    <li><strong>Destinataires</strong><div class="form" style="margin-top:8px"><div><label for="mTo">À</label><input type="email" id="mTo" autocomplete="off"></div><div><label for="mCc">Copie (cc), séparer par des virgules</label><input id="mCc" autocomplete="off" placeholder="prenom.nom@exemple.fr"></div></div></li>
     <li><strong>Vérifier le mail</strong>
       <div class="mailbox" id="mailPreview"></div>
     </li>
@@ -239,7 +239,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const MC=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
-const DEF={nom:'',prenom:'',entry:'',societe:'DMF',service:'',respNom:'',respMail:'',cc:'',startMonth:6,annual:25,rttQ:1,adj:0,rttCarry:false,report:'',cpBefore:0,rttBefore:0};
+const DEF={nom:'',prenom:'',entry:'',societe:'',service:'',respNom:'',respMail:'',cc:'',startMonth:6,annual:25,rttQ:1,adj:0,rttCarry:false,report:'',cpBefore:0,rttBefore:0};
 let settings={...DEF},leaves=[],db=null,filter='tous',rttYear=null,lastSend=null;
 
 /* ---------- dates ---------- */
@@ -429,8 +429,8 @@ function buildPdf(l){
   doc.text('Demande faite le :',31,634);doc.text(fr(l.createdAt?new Date(l.createdAt):today()),140,632);line(132,639,267);
   doc.text('Signature du salarié :',348,651);doc.setFont('times','italic');doc.text(name,348,672);
   doc.setFont('times','normal');doc.setTextColor(220,0,0);doc.text('A transmettre au service Paie par le Responsable',50,734);
-  doc.setTextColor(0,0,0);doc.setFontSize(9);doc.rect(29,753,537,13);doc.line(88,753,88,766);doc.line(485,753,485,766);
-  doc.text('FMG',58,762,{align:'center'});doc.text('MAJ 07/06/2024',287,762,{align:'center'});doc.text('Page 1/1',525,762,{align:'center'});
+  doc.setTextColor(0,0,0);doc.setFontSize(9);doc.rect(29,753,537,13);doc.line(485,753,485,766);
+  doc.text('Demande de congés',287,762,{align:'center'});doc.text('Page 1/1',525,762,{align:'center'});
   return doc.output('blob');
 }
 const fname=l=>`Demande_${l.type==='CP'?'conges':'RTT'}_${(settings.nom||'').toUpperCase().replace(/[^A-Z]/g,'')}_${l.start}.pdf`;
