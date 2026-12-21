@@ -16,6 +16,7 @@
 <style>
 :root{color-scheme:light;--bg:#fff;--bg2:#f7f5f3;--box:#fff;--line:#e4dfdb;--ink:#1a171b;--mute:#6b6668;--sky:#e95d0f;--pink:#1a171b;--soft:#f3a57a;--grey:#b3aeb0;--alert:#c62828;--sel:#fdeee5}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
 .scroll{overflow-x:auto}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
@@ -47,6 +48,14 @@ label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
 .k.alert strong{color:var(--alert)}
 .bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;display:flex;margin-top:14px}
 .bar i{display:block;height:100%}
+.barbtn{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:10px 0;margin-top:4px;border-radius:8px;-webkit-tap-highlight-color:transparent}
+.barbtn .bar{margin-top:0;transition:box-shadow .15s}
+.barbtn:hover .bar,.barbtn[aria-expanded=true] .bar{box-shadow:0 0 0 3px var(--sel),0 0 0 4px var(--soft)}
+.barbtn:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.detail{margin:4px 0 8px;border:1px solid var(--line);border-radius:12px;background:var(--box);padding:10px 14px;display:grid;gap:6px}
+.detail div{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.detail i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
+.detail b{font-size:18px}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin-top:6px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .quarters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
@@ -112,7 +121,8 @@ footer{padding:24px 0 40px;color:var(--mute);font-size:13px;border-top:1px solid
         <h3>Congés payés</h3>
         <p class="hint" id="cpHint"></p>
         <div class="big"><b id="cpSolde">–</b><span>jours de solde à date</span></div>
-        <div class="bar" id="cpBar"></div>
+        <button type="button" class="barbtn" id="cpBarBtn" aria-expanded="false" aria-controls="cpDetail" title="Voir le détail"><span class="bar" id="cpBar"></span></button>
+        <div class="detail" id="cpDetail" hidden></div>
         <div class="legend"><span><i style="background:var(--sky)"></i>Acquis disponibles</span><span><i style="background:var(--soft)"></i>En cours d'acquisition</span><span><i style="background:var(--ink)"></i>Posés</span></div>
         <div class="grid4">
           <div class="k"><small>CP acquis</small><strong id="cpAcq">–</strong><em id="cpAcqE"></em></div>
@@ -173,7 +183,6 @@ footer{padding:24px 0 40px;color:var(--mute);font-size:13px;border-top:1px solid
 
   <footer>
     <p id="saveState">Données : chargement…</p>
-    <p>Règles appliquées : CP acquis au prorata des jours de présence sur la période (droits annuels paramétrables), arrondis au jour supérieur à la clôture, solde restant reporté. Les CP posés s'imputent d'abord sur les CP acquis, puis sur les CP en cours (CP anticipés). RTT : droits par trimestre civil, acquis au premier jour du trimestre. Jours ouvrés = lundi au vendredi hors jours fériés. Les demandes refusées ne sont pas comptées.</p>
   </footer>
 </div>
 
@@ -182,12 +191,17 @@ footer{padding:24px 0 40px;color:var(--mute);font-size:13px;border-top:1px solid
   <p class="note" id="sendSummary"></p>
   <ol class="steps">
     <li><strong>Destinataires</strong><div class="form" style="margin-top:8px"><div><label for="mTo">À</label><input type="email" id="mTo" autocomplete="off"></div><div><label for="mCc">Copie (cc), séparer par des virgules</label><input id="mCc" autocomplete="off" placeholder="prenom.nom@gsf.fr"></div></div></li>
-    <li><strong>Vérifier le mail</strong>, envoyé avec le formulaire rempli en pièce jointe (PDF)
+    <li><strong>Vérifier le mail</strong>
       <div class="mailbox" id="mailPreview"></div>
-      <div class="actions" id="gmailBox" hidden><button class="main" id="gmSend">Envoyer avec Gmail</button><span class="note" id="gmState" role="status"></span></div>
+    </li>
+    <li id="shareStep"><strong>Envoyer avec le PDF en pièce jointe</strong>
+      <div class="actions" style="margin-top:8px"><button class="main" id="shareBtn">Choisir ma messagerie (PDF joint)</button><button id="cpTo">Copier l'adresse</button></div>
+      <p class="note" style="margin:8px 0 0">Gmail, Outlook, Mail ou une autre application : le PDF est joint automatiquement. Le destinataire ne peut pas être prérempli par ce partage, colle-le avec « Copier l'adresse ».</p>
+      <p class="note" id="shareState" role="status" style="margin:6px 0 0;color:var(--ink)"></p>
     </li>
   </ol>
-  <details id="manual"><summary class="note" style="cursor:pointer;margin-bottom:10px">Envoyer autrement (télécharger le PDF et l'ajouter soi-même au mail)</summary>
+  <details id="manual"><summary class="note" style="cursor:pointer;margin-bottom:10px">Autres solutions (tu ajoutes toi-même le PDF en pièce jointe)</summary>
+      <p class="note" style="margin:0 0 8px">Ces liens ouvrent un mail prérempli <strong>sans pièce jointe</strong> : télécharge d'abord le PDF, puis ajoute-le au mail.</p>
       <button id="dlPdf">Télécharger le PDF</button> <span class="note" id="dlState"></span>
       <div class="actions" style="margin-top:8px"><a class="btn" id="lnOutlook" target="_blank" rel="noopener">Outlook</a><a class="btn" id="lnGmail" target="_blank" rel="noopener">Gmail</a><a class="btn" id="lnMailto">Messagerie de l'ordinateur</a><button id="cpMail">Copier le mail</button></div>
   </details>
@@ -210,11 +224,10 @@ footer{padding:24px 0 40px;color:var(--mute);font-size:13px;border-top:1px solid
     <div><label for="sAnnual">CP par an (jours ouvrés)</label><input type="number" id="sAnnual" step="0.5" min="0"></div>
     <div><label for="sRtt">RTT par trimestre</label><input type="number" id="sRtt" step="0.5" min="0"></div>
     <div style="grid-column:1/-1"><p class="note" style="margin:6px 0 0"><strong>Solde de départ</strong> : à remplir d'après ta dernière fiche de paie si tu n'as pas saisi tout ton historique.</p></div>
-    <div><label for="sReport">CP acquis restant à poser au début de la période en cours (vide = calculé)</label><input type="number" id="sReport" step="0.01"></div>
-    <div><label for="sCpBefore">CP déjà posés sur la période en cours, hors absences saisies</label><input type="number" id="sCpBefore" step="0.5" min="0"></div>
-    <div><label for="sRttBefore">RTT déjà posés cette année, hors absences saisies</label><input type="number" id="sRttBefore" step="0.5" min="0"></div>
-    <div><label for="sAdj">Ajustement CP (± jours, ex. écart avec la fiche de paie)</label><input type="number" id="sAdj" step="0.01"></div>
-    <div><label class="check"><input type="checkbox" id="sRttCarry"> Reporter les RTT non pris sur l'année suivante</label></div>
+    <div><label for="sReport">CP acquis n-1</label><input type="number" id="sReport" step="0.01"></div>
+    <div><label for="sCpBefore">CP pris, non renseigné dans l’appli</label><input type="number" id="sCpBefore" step="0.5" min="0"></div>
+    <div><label for="sRttBefore">RTT pris, non renseigné dans l’appli</label><input type="number" id="sRttBefore" step="0.5" min="0"></div>
+    <div><label for="sAdj">Ajustement CP</label><input type="number" id="sAdj" step="0.01"></div>
   </form>
   <div class="actions"><button class="main" id="saveSettings">Enregistrer</button><button id="closeSet">Annuler</button></div>
 </dialog>
@@ -293,7 +306,6 @@ function rttYearState(y){
   const t=today(),entry=parse(settings.entry);
   const qs=[0,1,2,3].map(q=>{const s=new Date(y,q*3,1),e=addD(new Date(y,q*3+3,1),-1);const eligible=!entry||e>=entry;const acq=eligible&&s<=t?settings.rttQ:0;const qk=y+'-T'+(q+1);const pos=leaves.filter(l=>l.type==='RTT'&&active(l)).reduce((n,l)=>n+(l.imputeQ?(l.imputeQ===qk?daysOf(l):0):daysOf(l,s,e)),0);return{q,s,e,acq,eligible,pos,futur:s>t}});
   let carry=0;
-  if(settings.rttCarry&&entry&&y>entry.getFullYear()){const pr=rttYearState(y-1);carry=Math.max(0,pr.solde)}
   const acq=qs.reduce((n,q)=>n+q.acq,0)+carry,pos=qs.reduce((n,q)=>n+q.pos,0)+(y===t.getFullYear()?Number(settings.rttBefore)||0:0),full=qs.filter(q=>q.eligible).length*settings.rttQ+carry;
   return{qs,acq,pos,full,carry,solde:acq-pos};
 }
@@ -304,22 +316,24 @@ function render(){
   $('hello').textContent=name?'Les congés de '+s.prenom:'Mes congés';
   const c=cpState(),t=today();
   $('periodline').textContent=`Aujourd'hui ${fr(t)} · période CP ${fr(c.cur.start)} → ${fr(c.cur.end)}`+(s.entry?` · entrée le ${fr(s.entry)}`:' · date d’entrée à renseigner');
-  $('cpHint').textContent=`Acquis = solde reporté des périodes clôturées, à poser jusqu'au ${fr(c.cur.end)}. En cours = droits ${c.cur.label} acquis depuis le ${fr(c.cur.start)}.`;
+  $('cpHint').textContent='Acquis = débloqué durant n-1. En cours = en cours d’acquisition.';
   const so=$('cpSolde');so.textContent=fmt(c.solde);so.className=c.solde<0?'neg':'';
   $('cpAcq').textContent=fmt(c.n1);$('cpAcqE').textContent=`reste ${fmt(Math.max(c.n1rest,0))} après les CP posés`;
   $('cpPos').textContent=fmt(c.pos);$('cpPosE').textContent=`${fmt(c.pris)} pris · ${fmt(c.avenir)} à venir`+(c.pend?` · ${fmt(c.pend)} en attente`:'');
   $('cpEnc').textContent=fmt(c.enc);$('cpEncE').textContent=`${fmt(c.encFin)} au ${fr(c.cur.end)}`;
   $('cpAnt').textContent=fmt(c.ant);$('cpAntE').textContent=c.ant>0?'pris sur les CP en cours':'aucun CP pris par anticipation';
   $('cpAntK').classList.toggle('alert',c.ant>0);
-  $('cpProj').textContent=`Projection au ${fr(c.cur.end)} : ${fmt(c.proj)} jours à reporter sur la période ${c.next.label}.`;
+  $('cpProj').textContent=`Projection au ${fr(c.cur.end)} : ${fmt(c.proj)} jours`;
   const tot=Math.max(c.n1,0)+c.enc,base=Math.max(tot,c.pos,1);
-  $('cpBar').innerHTML=`<i style="width:${Math.max(c.n1rest,0)/base*100}%;background:var(--sky)"></i><i style="width:${Math.max(c.enc-c.ant,0)/base*100}%;background:var(--soft)"></i><i style="width:${c.pos/base*100}%;background:var(--ink)"></i>`;
+  const segA=Math.max(c.n1rest,0),segE=Math.max(c.enc-c.ant,0);
+  $('cpDetail').innerHTML=[['var(--sky)','Acquis disponibles',segA],['var(--soft)','En cours d’acquisition',segE],['var(--ink)','Posés',c.pos]].map(([col,lbl,v])=>`<div><span><i style="background:${col}"></i>${lbl}</span><b>${fmt(v)} j</b></div>`).join('');
+  $('cpBar').innerHTML=`<i style="width:${segA/base*100}%;background:var(--sky)"></i><i style="width:${segE/base*100}%;background:var(--soft)"></i><i style="width:${c.pos/base*100}%;background:var(--ink)"></i>`;
   // RTT
   const y=rttYear??t.getFullYear(),r=rttYearState(y);
   $('yLbl').textContent=y;
-  $('rttHint').textContent=`${fmt(s.rttQ)} RTT par trimestre civil, acquis le 1er jour du trimestre`+(s.rttCarry?' · report autorisé':` · à poser avant le 31/12/${y}`)+'.';
+  $('rttHint').textContent=`${fmt(s.rttQ)} RTT par trimestre civil, acquis le 1er jour du trimestre`+` · à poser avant le 31/12/${y}.`;
   const rs=$('rttSolde');rs.textContent=fmt(r.solde);rs.className=r.solde<0?'neg':'';
-  $('rttAcq').textContent=fmt(r.acq);$('rttAcqE').textContent=`${fmt(r.full)} sur l'année`+(r.carry?` dont ${fmt(r.carry)} reporté`:'');
+  $('rttAcq').textContent=fmt(r.acq);$('rttAcqE').textContent=`${fmt(r.full)} sur l'année`;
   $('rttPos').textContent=fmt(r.pos);$('rttPosE').textContent=r.solde<0?`${fmt(-r.solde)} posé(s) par anticipation`:'sur l’année '+y;
   $('quarters').innerHTML=r.qs.map(q=>`<div class="q ${q.acq?'on':''} ${q.pos?'used':''}">T${q.q+1}<b>${q.eligible?fmt(q.pos)+' / '+fmt(settings.rttQ):'–'}</b>${!q.eligible?'avant entrée':q.futur?'à venir':'acquis'}</div>`).join('');
   // frise
@@ -336,7 +350,7 @@ function renderHist(){
   $('filters').innerHTML=fs.map(f=>`<button class="small" data-f="${f}" aria-pressed="${filter===f}">${f==='tous'?'Tout':f==='AUTRE'?'Autres':f}</button>`).join('');
   const rows=leaves.filter(l=>filter==='tous'||l.type===filter).sort((a,b)=>b.start.localeCompare(a.start));
   if(!rows.length){$('histWrap').innerHTML='<p class="note">Aucune absence enregistrée.</p>';return}
-  $('histWrap').innerHTML=`<table class="stack"><thead><tr><th>Type</th><th>Du</th><th>Au</th><th>Jours ouvrés</th><th>Statut</th><th>Remplaçant / commentaire</th><th>Actions</th></tr></thead><tbody>${rows.map(l=>`<tr><td><span class="tag t-${esc(l.type)}">${esc(typeLbl(l))}</span></td><td>${fr(l.start)}${l.half?' (½)':''}${l.imputeQ?' · imputé '+esc(l.imputeQ.replace('-',' ')):''}</td><td>${fr(l.end||l.start)}</td><td>${fmt(daysOf(l))}</td><td><select class="st" data-id="${esc(l.id)}" aria-label="Statut">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${l.status===k?'selected':''}>${v}</option>`).join('')}</select></td><td>${l.type==='AUTRE'?`<input class="st" style="width:100%" data-com="${esc(l.id)}" value="${esc(l.comment||'')}" placeholder="Ajouter un commentaire" aria-label="Commentaire">`:esc(l.remplacant||'')}</td><td><div class="rowact">${l.type!=='AUTRE'?`<button class="small" data-send="${esc(l.id)}">${l.sentAt?'Renvoyer':'Envoyer'}</button>`:''}${l.sentAt?`<span class="note">envoyée le ${fr(new Date(l.sentAt))}</span>`:''}<button class="small" data-del="${esc(l.id)}">Supprimer</button></div></td></tr>`).join('')}</tbody></table>`;
+  $('histWrap').innerHTML=`<table class="stack"><thead><tr><th>Type</th><th>Du</th><th>Au</th><th>Jours ouvrés</th><th>Statut</th><th>Remplaçant / commentaire</th><th>Actions</th></tr></thead><tbody>${rows.map(l=>`<tr><td><span class="tag t-${esc(l.type)}">${esc(typeLbl(l))}</span></td><td>${fr(l.start)}${l.half?' (½)':''}${l.imputeQ?' · imputé '+esc(l.imputeQ.replace('-',' ')):''}</td><td>${fr(l.end||l.start)}</td><td>${fmt(daysOf(l))}</td><td><select class="st" data-id="${esc(l.id)}" aria-label="Statut">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${l.status===k?'selected':''}>${v}</option>`).join('')}</select></td><td>${l.type==='AUTRE'?`<input class="st" style="width:100%" data-com="${esc(l.id)}" value="${esc(l.comment||'')}" placeholder="Ajouter un commentaire" aria-label="Commentaire">`:esc(l.remplacant||'')}</td><td><div class="rowact">${l.type!=='AUTRE'?`<button class="small" data-send="${esc(l.id)}">${l.sentAt||l.sharedAt?'Renvoyer':'Envoyer'}</button>`:''}${l.sentAt?`<span class="note">envoyée le ${fr(new Date(l.sentAt))}</span>`:l.sharedAt?`<span class="note">partagée le ${fr(new Date(l.sharedAt))}</span>`:''}<button class="small" data-del="${esc(l.id)}">Supprimer</button></div></td></tr>`).join('')}</tbody></table>`;
 }
 addEventListener('claude:export',e=>e.detail.setRows('#histWrap table',leaves.map(l=>({Type:typeLbl(l),Du:fr(l.start),Au:fr(l.end||l.start),'Jours ouvrés':fmt(daysOf(l)),Statut:ST[l.status]||'',Remplaçant:l.remplacant||''}))));
 
@@ -430,7 +444,7 @@ function mailOf(l){
   const v=i=>$(i)&&$('sendDlg').open?$(i).value.trim():null;return{to:v('mTo')??(s.respMail||''),cc:(v('mCc')??(s.cc||'')).split(/[,;\s]+/).filter(Boolean).join(','),subject,body};
 }
 function openSend(l){
-  lastSend=l;$('mTo').value=settings.respMail||'';$('mCc').value=settings.cc||'';if(!$('sendDlg').open)$('sendDlg').showModal();links();$('dlState').textContent='';$('gmState').textContent='';gmArm(false);$('gmSend').disabled=false;
+  lastSend=l;$('mTo').value=settings.respMail||'';$('mCc').value=settings.cc||'';if(!$('sendDlg').open)$('sendDlg').showModal();links();$('dlState').textContent='';$('shareState').textContent='';const sh=shareSupported();$('shareStep').hidden=!sh;$('manual').open=!sh;
 }
 function links(){
   const l=lastSend;if(!l)return;const m=mailOf(l),q=encodeURIComponent;
@@ -452,32 +466,27 @@ $('cpMail').addEventListener('click',async()=>{const m=mailOf(lastSend);try{awai
 $('closeSend').addEventListener('click',()=>$('sendDlg').close());
 
 
-/* ---------- envoi Gmail ---------- */
-let mcp=null;
-(async()=>{try{mcp=await window.claude?.use?.('mcp')}catch{mcp=null}$('gmailBox').hidden=!mcp;$('manual').open=!mcp})();
-const okMail=a=>/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(a);
-function gmArm(on){const b=$('gmSend');if(on){b.dataset.armed=1;b.textContent='Confirmer l’envoi'}else{delete b.dataset.armed;b.textContent='Envoyer avec Gmail'}}
-const b64=async blob=>{const a=new Uint8Array(await blob.arrayBuffer());let s='';for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(s)};
-$('gmSend').addEventListener('click',async()=>{
-  const l=lastSend,m=mailOf(l),st=$('gmState'),b=$('gmSend');
-  const cc=m.cc?m.cc.split(','):[];
-  if(!okMail(m.to)){st.textContent='Adresse du destinataire invalide.';return}
-  const bad=cc.find(x=>!okMail(x));if(bad){st.textContent='Adresse en copie invalide : '+bad;return}
-  if(!window.jspdf){st.textContent='Le générateur PDF ne s’est pas chargé, recharge la page.';return}
-  if(!b.dataset.armed){gmArm(true);st.textContent=`Le mail partira à ${m.to}${cc.length?' (copie : '+cc.join(', ')+')':''}. Clique à nouveau pour confirmer.`;return}
-  gmArm(false);b.disabled=true;st.textContent='Envoi en cours…';
-  try{
-    const content=await b64(buildPdf(l));
-    await mcp.callTool('Gmail','send_message',{to:[m.to],...(cc.length?{cc}:{}),subject:m.subject,body:m.body,attachments:[{content,filename:fname(l),mimeType:'application/pdf'}]});
-    st.textContent='Mail envoyé à '+m.to+' ✓';
-    await putLeave({...l,sentAt:new Date().toISOString(),sentTo:m.to,sentCc:m.cc||''});lastSend={...l,sentAt:new Date().toISOString()};
-    toast('Demande envoyée');
-  }catch(e){
-    b.disabled=false;
-    const c=e?.code;
-    st.textContent=c==='server_not_connected'||c==='needs_reauth'?'Gmail n’est pas connecté : reconnecte-le dans les réglages Claude (Connecteurs), puis réessaie.':c==='consent_required'||c==='not_granted'||c==='approval_required'?'Autorise l’application à utiliser Gmail, puis réessaie.':'Envoi impossible ('+(c||'erreur')+(e?.message?' : '+e.message:'')+'). Rien n’est parti : réessaie ou envoie autrement ci-dessous.';
-  }
+/* ---------- envoi : partage natif avec PDF joint ---------- */
+const canShareFiles=d=>{try{return !!(navigator.share&&navigator.canShare&&navigator.canShare(d))}catch{return false}};
+const shareSupported=()=>{try{const f=new File(['x'],'t.pdf',{type:'application/pdf'});return canShareFiles({files:[f]})}catch{return false}};
+$('shareBtn').addEventListener('click',()=>{
+  const l=lastSend,st=$('shareState');if(!l)return;
+  if(!window.jspdf){st.textContent='Le générateur PDF ne s’est pas chargé : vérifie ta connexion puis recharge la page.';return}
+  const m=mailOf(l);let file;
+  try{file=new File([buildPdf(l)],fname(l),{type:'application/pdf'})}catch(e){st.textContent='Impossible de créer le PDF ('+(e?.message||'erreur')+').';return}
+  const full={files:[file],title:m.subject,text:m.body},onlyFile={files:[file]};
+  const data=canShareFiles(full)?full:canShareFiles(onlyFile)?onlyFile:null;
+  if(!data){st.textContent='Ce navigateur ne permet pas de partager un fichier. Utilise les autres solutions ci-dessous et ajoute le PDF toi-même.';$('manual').open=true;return}
+  st.textContent='Choisis ta messagerie dans la fenêtre de partage…';
+  navigator.share(data).then(()=>{
+    st.textContent='Le PDF a été transmis à l’application choisie. Vérifie le destinataire et l’objet, puis envoie le mail depuis ta messagerie : l’envoi n’est pas confirmé ici.'+(data===onlyFile?' Le texte du mail n’a pas pu être transmis : utilise « Copier le mail ».':'');
+    const t=new Date().toISOString();putLeave({...l,sharedAt:t});lastSend={...l,sharedAt:t};
+  }).catch(e=>{
+    st.textContent=e?.name==='AbortError'?'Partage annulé : rien n’a été envoyé.':'Partage impossible ('+(e?.name||'erreur')+'). Utilise les autres solutions ci-dessous.';
+    if(e?.name!=='AbortError')$('manual').open=true;
+  });
 });
+$('cpTo').addEventListener('click',async()=>{const m=mailOf(lastSend);const t=[m.to,m.cc].filter(Boolean).join(', ');try{await navigator.clipboard.writeText(t);toast('Adresse copiée')}catch{toast('Copie refusée par le navigateur')}});
 /* ---------- téléchargement ---------- */
 async function saveFile(filename,blob){
   if(window.claude?.use){
@@ -521,6 +530,7 @@ $('recapBtn').addEventListener('click',async()=>{
   if(!window.jspdf){toast('Le générateur PDF ne s’est pas chargé, recharge la page.');return}
   toast(await saveFile(`Recap_conges_${(settings.nom||'').toUpperCase().replace(/[^A-Z]/g,'')}_${iso(today())}.pdf`,buildRecap())||'Récap téléchargé');
 });
+$('cpBarBtn').addEventListener('click',()=>{const d=$('cpDetail'),o=d.hidden;d.hidden=!o;$('cpBarBtn').setAttribute('aria-expanded',String(o))});
 /* ---------- historique ---------- */
 $('histWrap').addEventListener('change',e=>{const cid=e.target.dataset.com;if(cid){const l=leaves.find(x=>x.id===cid);if(l&&(l.comment||'')!==e.target.value.trim()){putLeave({...l,comment:e.target.value.trim()});toast('Commentaire enregistré')}return}const id=e.target.dataset.id;if(!id)return;const l=leaves.find(x=>x.id===id);if(l)putLeave({...l,status:e.target.value})});
 $('histWrap').addEventListener('click',e=>{
@@ -535,11 +545,11 @@ $('yNext').addEventListener('click',()=>{rttYear=(rttYear??today().getFullYear()
 /* ---------- réglages ---------- */
 $('sStartM').innerHTML=MOIS.map((m,i)=>`<option value="${i+1}">1er ${m}</option>`).join('');
 const SF={sNom:'nom',sPrenom:'prenom',sEntry:'entry',sSociete:'societe',sService:'service',sRespNom:'respNom',sRespMail:'respMail',sCc:'cc',sStartM:'startMonth',sAnnual:'annual',sRtt:'rttQ',sAdj:'adj',sReport:'report',sCpBefore:'cpBefore',sRttBefore:'rttBefore'};
-$('openSettings').addEventListener('click',()=>{for(const[i,k]of Object.entries(SF))$(i).value=settings[k]??'';$('sRttCarry').checked=!!settings.rttCarry;$('setDlg').showModal()});
+$('openSettings').addEventListener('click',()=>{for(const[i,k]of Object.entries(SF))$(i).value=settings[k]??'';$('setDlg').showModal()});
 $('closeSet').addEventListener('click',()=>$('setDlg').close());
 $('saveSettings').addEventListener('click',async()=>{
   const n={...settings};for(const[i,k]of Object.entries(SF)){const v=$(i).value.trim();n[k]=['startMonth','annual','rttQ','adj','cpBefore','rttBefore'].includes(k)?(v===''?DEF[k]:Number(v)):v}
-  n.rttCarry=$('sRttCarry').checked;await putSettings(n);$('setDlg').close();toast('Profil enregistré');
+  n.rttCarry=false;await putSettings(n);$('setDlg').close();toast('Profil enregistré');
 });
 
 /* ---------- stockage ---------- */
