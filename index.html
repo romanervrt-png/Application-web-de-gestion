@@ -103,18 +103,18 @@ footer{padding:24px 0 40px;color:var(--mute);font-size:13px;border-top:1px solid
 @media(prefers-reduced-motion:no-preference){.bar i{transition:width .4s}}
 
 /* ---------- style dynamique ---------- */
-body{background:#f3f7fc}
-.hero{background:linear-gradient(160deg,#62cbf5 0%,#2a8de0 100%);color:#fff;border-radius:0 0 50% 50%/0 0 56px 56px;padding-bottom:26px;position:relative;margin-bottom:34px;box-shadow:0 10px 30px #2a8de033}
-.hero::after{content:"";position:absolute;left:8%;right:8%;bottom:-20px;height:30px;border-bottom:3px dotted #2a8de0;border-radius:0 0 50% 50%}
-.hero h1{color:#fff}.hero .sub{color:#eaf6ff}
+body{background:#fffaf6}
+.hero{background:linear-gradient(160deg,#ffd9b8 0%,#ffb47e 100%);color:#fff;border-radius:0 0 50% 50%/0 0 56px 56px;padding-bottom:26px;position:relative;margin-bottom:34px;box-shadow:0 10px 30px #f5a26a40}
+.hero::after{content:"";position:absolute;left:8%;right:8%;bottom:-20px;height:30px;border-bottom:3px dotted #ffb47e;border-radius:0 0 50% 50%}
+.hero h1{color:#fff}.hero .sub{color:#5a2d0c}
 .hero header{border:0}
-.hero header button{background:#fffffff0;border-color:transparent;color:#1f6fb8;box-shadow:0 4px 12px #0003}
+.hero header button{background:#fffffff0;border-color:transparent;color:#b9480c;box-shadow:0 4px 12px #0003}
 .bubbles{display:flex;justify-content:center;align-items:center;gap:clamp(14px,5vw,48px);padding:20px 0 6px}
 .bub{all:unset;box-sizing:border-box;cursor:pointer;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;text-shadow:0 1px 3px #0004;-webkit-tap-highlight-color:transparent;transition:transform .2s,box-shadow .2s}
 .bub b{font-weight:700;line-height:1}.bub span{font-size:13px;line-height:1.2;margin-top:4px;padding:0 8px}
 .bub.main{width:clamp(132px,34vw,184px);height:clamp(132px,34vw,184px);background:radial-gradient(circle at 32% 25%,#ffc451,#f7941d 45%,#e95d0f 100%);box-shadow:0 12px 30px #e95d0f66,0 0 0 9px #ffffff3d}
 .bub.main b{font-size:clamp(34px,9vw,50px)}.bub.main span{font-size:15px}
-.bub.side{width:clamp(86px,22vw,116px);height:clamp(86px,22vw,116px);background:radial-gradient(circle at 32% 25%,#8fdcff,#1e88e5 75%);box-shadow:0 8px 20px #1e88e566,0 0 0 6px #ffffff33}
+.bub.side{width:clamp(86px,22vw,116px);height:clamp(86px,22vw,116px);background:radial-gradient(circle at 32% 25%,#ffe3c9,#ffb47e 75%);box-shadow:0 8px 20px #f5a26a55,0 0 0 6px #ffffff33}
 .bub.side b{font-size:clamp(24px,6vw,32px)}
 .bub:hover{transform:translateY(-4px) scale(1.05)}.bub:active{transform:scale(.94)}
 .bub:focus-visible{outline:3px solid #fff;outline-offset:5px}
@@ -122,20 +122,20 @@ button,.btn{border-radius:999px;transition:transform .12s,box-shadow .12s,backgr
 button:active,.btn:active{transform:scale(.96)}
 button.main,.btn.main{background:linear-gradient(180deg,#ffb24a,#e95d0f);border:0;box-shadow:0 6px 16px #e95d0f55}
 button.main:hover,.btn.main:hover{box-shadow:0 8px 22px #e95d0f77}
-.card{background:#fff;border:1px solid #e6edf5;border-radius:26px;box-shadow:0 10px 28px #1e3a5f12}
-.k{border-radius:18px;border-color:#e6edf5;transition:transform .2s}.k:hover{transform:translateY(-2px)}
-.q{aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:4px;font-size:12px;border:2px dashed #b9d6f2}
-.q.on{background:radial-gradient(circle at 32% 25%,#8fdcff,#1e88e5 75%);border:0;color:#eaf6ff;box-shadow:0 6px 14px #1e88e544}
+.card{background:#fff;border:1px solid #f3e6dc;border-radius:26px;box-shadow:0 10px 28px #7a3b1012}
+.k{border-radius:18px;border-color:#f3e6dc;transition:transform .2s}.k:hover{transform:translateY(-2px)}
+.q{aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:4px;font-size:12px;border:2px dashed #ffcfa8}
+.q.on{background:radial-gradient(circle at 32% 25%,#ffe3c9,#ffb47e 75%);border:0;color:#5a2d0c;box-shadow:0 6px 14px #f5a26a44}
 .q.on b,.q.used b{color:#fff}
 .q.on.used{background:radial-gradient(circle at 32% 25%,#ffc451,#e95d0f 80%);box-shadow:0 6px 14px #e95d0f44}
 .types label{border-radius:999px;border-width:2px;padding:0 18px;transition:transform .15s}
 .types label:has(input:checked){background:linear-gradient(180deg,#ffb24a,#e95d0f);border-color:transparent;color:#fff;box-shadow:0 6px 14px #e95d0f44;transform:scale(1.04)}
 input,select,textarea{border-radius:14px}
 .frise .col{border-radius:12px}
-.preview{border-radius:18px;background:#f3f9ff;border-color:#d6e9fa}
+.preview{border-radius:18px;background:#fff6ee;border-color:#ffe2cb}
 dialog{border-radius:26px;border:0;box-shadow:0 20px 60px #0004}
 .flash{animation:flash 1s ease}
-@keyframes flash{0%{box-shadow:0 0 0 0 #2a8de088}100%{box-shadow:0 0 0 18px #2a8de000}}
+@keyframes flash{0%{box-shadow:0 0 0 0 #f5a26a88}100%{box-shadow:0 0 0 18px #f5a26a00}}
 @media(prefers-reduced-motion:no-preference){
 .bub{animation:pop .6s cubic-bezier(.2,1.5,.4,1) both}.bub.side:first-child{animation-delay:.1s}.bub.side:last-child{animation-delay:.2s}
 .bub.main{animation:pop .6s cubic-bezier(.2,1.5,.4,1) both,float 4s ease-in-out .7s infinite}
@@ -145,26 +145,89 @@ dialog{border-radius:26px;border:0;box-shadow:0 20px 60px #0004}
 @keyframes rise{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
 }
 @media(max-width:600px){.hero{border-radius:0 0 50% 50%/0 0 32px 32px}.q{font-size:11px}.q b{font-size:16px}}
+
+/* ---------- écrans et menu ---------- */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.view{min-height:100vh;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+#v-home{padding-bottom:30px}
+#v-home .hero{min-height:58vh;display:flex;flex-direction:column}
+#v-home .hero .wrap{width:100%;flex:1;display:flex;flex-direction:column}
+.carousel{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:26px calc(50% - 95px) 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:auto -20px 0;outline:none}
+.carousel::-webkit-scrollbar{display:none}
+.cslide{flex:none;scroll-snap-align:center;width:190px;height:190px;background:radial-gradient(circle at 32% 25%,#ffe3c9,#ffb47e 75%);box-shadow:0 10px 24px #f5a26a55,0 0 0 8px #ffffff33;transition:transform .25s,opacity .25s,background .3s,box-shadow .3s}
+.cslide.active{background:radial-gradient(circle at 32% 25%,#ffc451,#f7941d 45%,#e95d0f 100%);box-shadow:0 14px 34px #e95d0f66,0 0 0 10px #ffffff40}
+.cslide small{font-size:12px;opacity:.9;margin-bottom:4px}.cslide b{font-size:46px}.cslide span{font-size:15px}
+.cnav{display:flex;align-items:center;justify-content:center;gap:14px;padding:4px 0 6px}
+.cbtn{all:unset;cursor:pointer;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:26px;background:#ffffff26}
+.cbtn:focus-visible,.dots button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.dots{display:flex;gap:8px}.dots button{all:unset;cursor:pointer;width:9px;height:9px;border-radius:50%;background:#ffffff80;transition:width .2s}
+.dots button.on{width:26px;border-radius:6px;background:#fff}
+.choose{text-align:center;color:var(--mute);margin:6px 0 16px;font-weight:600}
+.choose::before{content:"";display:block;width:0;height:0;margin:0 auto 10px;border:7px solid transparent;border-bottom-color:#ffb47e}
+.menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;max-width:560px;margin:0 auto}
+.mbub{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-size:14px;font-weight:600;color:var(--ink);-webkit-tap-highlight-color:transparent}
+.mbub svg{width:64px;height:64px;padding:17px;border-radius:50%;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;background:radial-gradient(circle at 32% 25%,#ffe3c9,#ffb47e 75%);box-shadow:0 8px 18px #f5a26a55;transition:transform .2s}
+.mbub:nth-child(even) svg{background:radial-gradient(circle at 32% 25%,#ffc451,#e95d0f 80%);box-shadow:0 8px 18px #e95d0f55}
+.mbub:hover svg{transform:translateY(-3px) scale(1.06)}.mbub:active svg{transform:scale(.92)}
+.mbub:focus-visible svg{outline:3px solid var(--sky);outline-offset:3px}
+.topbar{position:sticky;top:0;z-index:5;background:linear-gradient(160deg,#ffd9b8,#ffb47e);color:#fff;border-radius:0 0 26px 26px;box-shadow:0 6px 18px #f5a26a40;padding-top:env(safe-area-inset-top);margin-bottom:20px}
+.topbar .wrap{display:flex;align-items:center;gap:10px;min-height:64px}
+.topbar h2{margin:0;font-size:22px;color:#fff}
+.back{all:unset;cursor:pointer;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:28px;background:#ffffff2e}
+.back:focus-visible{outline:3px solid #fff}
+.view .strip{border-top:0;padding-top:4px}
+.recapend{margin:10px 0 20px;text-align:center}.recapend .main{margin-top:6px}
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(560px,calc(100% - 20px));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#fff;border-radius:24px;box-shadow:0 10px 30px #7a3b102e;padding:6px;z-index:8}
+.tabbar button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mute);padding:6px 0;border-radius:16px;-webkit-tap-highlight-color:transparent}
+.tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button[aria-current=page]{color:#fff;background:linear-gradient(180deg,#ffb24a,#e95d0f)}
+.tabbar button:focus-visible{outline:3px solid var(--sky)}
+@media(prefers-reduced-motion:no-preference){.view:not([hidden]){animation:viewIn .35s ease both}@keyframes viewIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}}
+@media(max-width:600px){.menu{gap:8px}.mbub svg{width:58px;height:58px;padding:15px}.cslide{width:170px;height:170px}.carousel{padding-left:calc(50% - 85px);padding-right:calc(50% - 85px)}.cslide b{font-size:40px}}
+
+/* textes lisibles sur orange pastel */
+.hero h1,.topbar h2,.hero .sub{color:#4a230a}.hero .sub{opacity:.85}
+.cslide:not(.active),.q.on:not(.used){color:#5a2d0c;text-shadow:none}
+.cslide:not(.active) b,.q.on:not(.used) b{color:#5a2d0c}
+.mbub:nth-child(odd) svg{stroke:#8a3a08}
+.cbtn,.back{color:#4a230a;background:#ffffff66}
+.dots button{background:#ffffffaa}.dots button.on{background:#e95d0f}
+.cbtn:focus-visible,.dots button:focus-visible,.back:focus-visible{outline-color:#e95d0f}
+.choose::before{border-bottom-color:#e95d0f}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<main id="app">
+<section class="view" id="v-home">
 <div class="hero"><div class="wrap">
   <header>
     <div class="ttl"><img class="cplogo" alt="Logo CP" width="56" height="56" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAUUklEQVR4nO2deZBc1XXGf+e+193T3TPTGo3QiJEQYImAZZARYFwmIZLBVNkG28TJgBcoDDayY7ArS4XK4kTIS4wTXJA4ThklGGwwwRKJHZbgQCQizI5B2GxCiEUggQZp9qWn+713T/54rxfNdEs9S2sQ6a/qzut56+nz3XvOuefed1s4iFBVERFV1RSwHGgBtonIjui4ERF7MGSIPrcDJ0aHnhKRnvHnvCOgqqKqTvT5MlV9WVUDDdGvqneo6jHRcVNPOaJti6peq6q7tYTd0b6W8nPfESgoVVWv031hyz73qOry8vNnWAZRVRMp/7FxMpTL8Vh0jjmUSRDAAZw1a9bEAaOqn4q+YL6s9hcUkI8+b+l+prt59erVsZUrV7qFe8xEKZPj+9GzcuMUb6N9qqrfB0x0TeEeEpW3JYoKZ5yQIuG/qvrLSPG+VkZh/+8AGDPzlkhVk6o6FMlhK8hgo2NDqpqschsHcMd/z6nCneb1AhggiAoARx555JxcLjgm7piW3FhOV5y0otnzvONjsZgBKjo3ay3GGH1qy1MXJxLp2LsWL3YGBweDSudOFul02nR3d9t169YtX716dcpaK8aYSgqUSI7UunXrVmfSmd90dHSYwdFRTyR47s033+wr/56EZCgw5cBhOgQ4kTDBUpYmRuaPfBhjPiHK8d6Yt9QgbdYqiPDaa6+TzWaJxWKFCGPCzay1jjGG+zbdd4lRvWQ0m4UK500FY7kcqLDp3k2sXr36QKcLIJvu3XQtKozlcqGWrRno7Fi4C2QrcGeAd1d3d/dbZbqwVKlc+8NUCCjYwqCjo2O+wf1yluz5jrjHIaAoGopRaNZEpSaboqpa2KjOTCSoqiiKtRbCFntAWGtt+F2KcmREJCPIMoRPom5354KFdwQq/9DdvfOZ6DLDJFvDZA1tscl1diy6xMHd4hizBpHjrFprrfVVNYjOKZinQqkJUeRh6lhqxfjrVFWtVRtYawOUDiPmCw76xMKOhd9ob29vIVT+pCr1ZARygGBxZnHbwgULf2qMXC8inZHSbXSvQuQywRFXMjvjoao4jjMJkSYHY0xNrUpVKwUBhYpRCDbUWusDcTHma01ucnPnvM4VgM8kSKiVAAcIOud1rgia7EYRc5611ovMhVvtPqqK67rs3buXnTt3oVo0AxNQIGnr81txjDNj5qcgRzwe55VXXsXzvOK+SucBeJ7HK6+8Sjwe358cQqRoa62HsAJHNnZ2dJ7HJEiohQAHCBbNX3QCjmxEWBExH6OGUMx1XUaGR7jrjjsREYJgYmATBAHGGHp6erj//l+SSqeqEjUVWGtpSjax/cXtPPrIoxhj8H1/wnm+72OM4dFHHmX7i9tpSjbVKkdMVQNB2sSYn3Yu6LyIGkk4kAIFYPHixXP8fLBZkBNUdVJNTESw1qKq3PWLOznppJOKJKgqIlI0O5decim33vpT2ua2EfgzEoEWYYxhdHSUpUuXcO/Ge2nNtBIEQbGGF+QYHBjkrDPPYvv2l0ilJl0RLKCC5AKRlbt3v/4rDuCYD9QCDCBezv8XI2bSyoeSXQ+CgPP/4FP8/Gc/x3EcHMfBdV0cx6F7dzeXfn4169dvoK1t5pUPYStIp9Ns2/Yin/j4uWx5cktRhoIcW57cwic+fi7btr1IOp2eSis0gCCkDHZ9Z2dne7S/akXfXwsI7f6CzouMODdaaz1CszMlGGPI5XIEfsD73v8+Tn3/qbS2trL1+ed5+KFHeG3Ha2HNr2CiZhKO4zA0OERzSzOnnfYBTn7fKQA88fiveOihhxkeGqaltWW6cvjGGDewwY/f7H7jIkp9pgmoRoAAHH744e1izdPA/Gj/tPIDBUc7PDxMPp8vto5UKkUikai78gtwHAff9xkZGSk65VgsRjqdxnXdmZIjEBEEzty5e+dmqpBQzZw4gC/qXGaMLIic7nTTFsVOTXNzczHMK0RGB0v5UHL6mUymPFdVDzmcwNorgQ9SpZdcMR8CsGjRoqbAs88IcnR0cd3y9O9gWMA6mBNf7379WSo45EpKDXt9np5hxLyLhvKnA2uMcX3sxdH/E/RYVbEWuqJhuboOEb7DYaJI6pxlLItTwQdUIsCezMkxYHlZXqaBqUEAFTiid07v4VSwJuOVK4DuzexNgx4VdVLetqNAhwBCAkRSTsI5umxfEZUIIEgGxwjSTCmr2cDUoSKCVd4b/X9gAqy1GRGJMYUBhgYmIMp1MK/SwYr2XUQmZqoamBaq6bRi58oN8xmN6j8DUMARCKg8xaUiAXt9IGKgQcL0IAAiVMvr7UPA+i44bwP85bE+xlG8oKH+aUMhFTeM+JY1D8KalbB2c+nwPgR0RdsrjhvDdWHMUypO3migZliFpqSQz8GaB+HKVfshoIC9PjRZYcSbsZkh/3+hMNcIvWOVrUk1J4wrYWkQMD0okS6r5BMaaYZZRoOAWUaDgFlGg4BZRoOAWUaDgFlGg4BZRoOAWUaDgFlGg4BZRoOAWca0Z7tNCyIgJtyGbyYVDpS2asNSK4xhcsPY0aDHPs8/eJgdAkRAHAjyaG4IDYJwiqApI6MwRTAWRxKpkCh74GmDmh2i6uhHJRgDjos4cXBcQCd3/TRx8AkwLnhZdGwUM6eD+LtPJ7b0VJzDl2JaDwM3juZGsb278F9/Fm/bI3g7fgP5LJKeQ7FVTICCGOLvWYXEkyGJB0jlqrWQz2IHugl630CHe0Myki3h9TP4lk41HEQCwhquwz04848m2fVFmk47H2f+Ufu/zFq8Fx8he+86xh5aj6pFEs1gy8e4I1Icl8xXfoxpO3xSkmk+S7BnB97WBxh74N/IP7sZiSUg1lRTq5sODg4BEo0vD/eT/NClNH/6m5hMNONdFTRgot2OpiQZh9ixpxE79jSaVn2Ooesvx9+5NWwNduJEA82NhCZEbWi29itX+EfiSdyFx+EuPI7kmV9g7KH1DN30Z9i+3UhTc11JqH8UVFD+2DAtl1xD65fWhcoP/EhJkSOmrMlrpPyCAq0FGxA/fhVta+8jtux0dKQ/stnjn2dCu75PEUovtJcV1cjJR1sbytR02nnMvXIT7oIlIaEHInIaOAgEGHR0gJaLvkvqo1+NFK+h8kTC2iUm9A2OC8YpbQvHjQn/D3xM62HMueI/cI88Hs0OR1HPAYUIrzfuuOKUngPhPjEQeDgdS8j86W1IIh0SU6ehwfqaIOOiwz0kz7iY1NlfhcCLaq2UnKRxsL27yD1zH8GuF9D8KKZ5Lu5RJxI/4YzQoVpbjFYIfEy6jdbLbqDvr1eGx6TaJKawJWluhNwTd4XklylSEimc+UfjHrk8VHzBbDkxCDzcI5aR/tifMHTL1zCt7eH1M4z6ESAC3hhm3mKaL/i7UOEmeoe7oPzAZ/i2b5C95zqCge4wkCFSmzG4i95N8wVXkTj5nKglOEUSYkevIHnWakZv/y7S2l7ZTkfPsYN7Gfynz6G5bEikasn+J5LElpxCy+euwT16RYkE44AqyTMuZvTu76G50TB0nuG+Qh2Nm4PNjpD6yOWY1nklU0PU4fHz9F/7GYZv+XpU69sxre1IS7RNz8HfvZ3+q85l7OENoUIK8XmkxNSHv4y0zI1q5n5MhBgk3YY0z0Ga28KSbgsduRMn/+xm+r51NkH3S1FrKjlw09ZJbMkpIQF1WEKnPgSIgJfDmbuA5O9eAGhJeBt+ueHbvsnY/Rsw7fMj5fqhIovbAGlqRuJNDF3/FYKenYANzZgqWB9n/lHEf+sD6FgNvsAGlYtaJDOfoOdNRu/+Z0BKREfLXrhHvCfsGNbBD9SJAIPmRom9+/QwJlct2VjjEHS/zOjd38NkMhDkq3d4Ah8SSYLebsY2/zhy1LHIFMXCjtcp50S95mkoJ/CQeAx/x6/D/020XkX0eoS0HFa3Pll9fIAIBJb4e1ZS7No7prgde/BW7HB/bY4tCJBEE7nHfo67+ISS/4g6XrZ/N8QTkdmY7kIfVbRcx7lR9SHAWkgkiB31XsJ4vhDmhY4t99Q9iBurLeeiFok34e98nv7vnFvmpQn/GDfMFVl/6v7RiaGeh3tk9A6FDaIwGUDRgT11m6A28wSIgPWRZCtm7qLSvkJEMtxL8NYriJugZo1F/YYwF1ThWC32oRDzR5Wg/Hod2IMzdwGpD1/GPv5KwqjN2/ksOE5tz5kk6tYCTCKFKSqsVG3twFtodjCKZCZxz2LKohIOUD3VoiN9FcNQ4kniy06n+eJrcBYsKUVAagEh6N2Ft/3xqJXNfJa0LgSo2jCR5ZQtLRGZDc2Ngu9Fx+qcbYzshmmZR+tlN0S5owodsaMi01OeP7IBODGyG6/H9r+FaWmvmHuaLupCgFRNGYfrRRy8Gb/hc6QpTdNvn7//U8uV73vghlHR6J3XYFKtdUvI1ccEGUG9HOrnENLhvkjn0tQMbjxKC1RdxbIKKhFX4/W2sJRdhfsVa30kkxvD3/UC/Vefh+bHovGF+gzS1GF1VEAcdGwYHeop3xk+cM4CTLot+rKTvbetUGokQCqsBVg+CldICIph7Jc/oW/tmQR7d4S2v07Kh7q0AAXHQbODBHtexTn8mCgPFDo2SbbgLjyO3J5XkVjTfhzr+NsquOOXK4qcey0rnIipSrjmRgn2vIr37GayD96K9/wDSDwZZUIPxQEZMajn4730BPHlZ5Xl+UM7mzj144w9cVdNKyliDJodJr7sdFq/eF2pIxbF6rlf38vQv34FSTZXGNOJQt+Btxhc94fg5/bJ7YdDkqME/d3Y3l3YkQHEjYXhrtq6Kx/qRYAq4rrkn9lE+vf+vNS1j7KJifd/Eve2b2GHeiAW3394Zxw074XDlwuWTnzU8PpSMm6CNYrS0fks+ad+ESXUxsXzJkw/ixsPIx0OjuKLj6/LXW2ANKXxtj2C//pzxX1hzbWYlnmkP/V17OgIxcGSCZBwgH64j9iSE2k6/TP7JNAKn3Nb7g6d+v6csRgkNQdJVyjJlnD8F0K/dBBnREA909GOi44Okb3nB6WeMESZz4DkqotoueCb6HBvOJWkcMw4kb8IsP17MG2dZC6/MYyeCmRFyT3v5SfxXvoV0pQ+sOKqZUPtJBx5HVA/AgIfSWfI/u+N+K89HeZWCk07yu2nf/+vmPMXdxI79gMA6OgAOtKPZoeQeIrkBy9k7jfuDztKakspgsi2j9zxXfBy0f5D853mOg9JOmh2lMF1X6btyo2I45aNOIVRUeLks0mcfDb+rq0E3S+HgzPpubgLj8XMXRjep7yTFIS96NyjPyP38L8jqTm1RUFvU9SXABsgqVa8rQ8w+IMvkrn8huL+cDDcFD8XpoXse70NIxuJ8jeBH/VQf8PgdV9C4k0c6gt61X9WROAjze2M3XcjA/94ITo2UhpeLB+mLHOsRUdbeE2/MCvBjeG98BB93/4YNjsU9gvG2+9CdnR8eZvi4MyOtj7S0s7Y/TfT+zcryT+9sTTVpDCjoaLSSj1UzWcZuf1q+r71EezgHiSRrOx4nVhxtkXx/s6U15utOyqbIIsw06vI27Al+K89Td/fnk1ixUdIrrwwHLZsPazqaFbw5ovknviv0Jm/8hSSag1NT5VYXUf60HRrqdaLoCO9zLqT1sr98IoEqBFfFTvjOUvrhyGjKrnHbyf3+O2YeUfgLjwOp2MJJnMYEk3ODXp3EbyxDf+NF9DBHognkJb2MHUxoeZrcUJV37fPGTd9JMzMqpcv+ZKDDAVEJF/p2L4EbAg9mu/4z2d9M+I40uJbVGZyVDRSXmF0Swf3ku/5H7D/Xcp5FTLWbhyJNUWKtzXl43Wkr3LS08zaqxDGs+AY+wQAz+0r3T5SFQYOX7XDQ0kyb8SEY/3yVOZMomBC3FixJ7pPbqjcF0xmIKSavZ8lR2wEyQWay1m7A4AN+xIw0Ql3YY7+EWOKPp9wRKXecZ5qKfIJ/FIpREKTtd1voyhIQWMOkg90rz8259XS7hImErAsrO0OcoeA2CrOo4EaoAQpRwDZtHjDzqyuxxmfMpxIwNpweV3fDe4YzOveuIPRWQ8hDlmYnEUVbgRgQ4UTxu8QUF2P03nD8J4A/c+WmAha+ccHGqgOVWwqhox4+sLW1wfuV0VkQ21rR8OzoTN2TOzqYU/zjinOK2mgdtiEETEiV31wMz7nVdZ15YVb12Lpwhz2o56tuYCr2xPiBErQcAa1wSpBJiFuX04fmP+u/pu0C6dS7Yf9pSI2YLULJ6bOd3py+nQmLm5Q5XdQGijBKho3SM7XUUEul7VYllW3HlUJEFCWofN+0jsY+OazgaUvLojVQzz9WEcoqCP4Ta6YYY/LOm7u/7V24cjaKf6MlazF6hrcBbf0PT3s66XpmJiYwWijJUyA1fAtwMOSJjaQt9cuumXgRl2DW830FFCTWdc1uLIWf+dnM5dkYlyrIi2jnnoiU/9Zq3cSrBLEDE7SFYbzXNtxc/8f37cSd9VmgmpvrxVQs18tOJLXPt16amtcbk7H5JieMbUIKsx47vSQgIbm2Gbi4vpWh7IBfzT/poEf6hrM/sxOOSYV2OhKXNmM/9yFLe0LjPP3RvTiuBGGPEUVHzBIOM9sKl/oEED4E8OCVcVJuSIJB/IBG4c8vWLhTwaeLFiLWm84aUWVs7v7wsyHEoYrLJzREhMn6yt5C4HFSijkOwNhltIYwcQMpF0hZyGw+nRguXbeTQM/hJKVmOStJw8FoQtTeNjQ5+csD3x7YaDyUYWjmhxJuYZi4uNQbQ4F2RXwLIz4GrjCLiOyCewt94wMbjpvA4EqwpVIrWanHNPSzfounK71WJHQ0WgXDvPaOvtH7NJcIMsTrrblAlGRyj9e8HaHiqioiqJeJs5jHu7OISexY+G6N0eL50yh1s84dA3mvpWzvPjTQYR24WgXjs5A457RmqkgrEF4DuEthFUzefdZxnNhx5S16IFCywYaaKCBQwT/B31LYqkhFbp0AAAAAElFTkSuQmCC">
       <div><h1 id="hello">Mes congés</h1>
       <p class="sub" id="periodline">Chargement des compteurs…</p></div>
     </div>
-    <div class="actions" style="margin:0"><button id="recapBtn">Télécharger mon récap</button><button id="openSettings">Mon profil et règles</button></div>
   </header>
-  <div class="bubbles" aria-label="Résumé">
-    <button type="button" class="bub side" data-go="rttCard"><b id="hbRtt">–</b><span>RTT à poser</span></button>
-    <button type="button" class="bub main" data-go="cpCard"><b id="hbCp">–</b><span>jours de CP</span></button>
-    <button type="button" class="bub side" data-go="poserT"><b>+</b><span>Poser un congé</span></button>
+  <div class="carousel" id="carousel" aria-label="Compteurs, fais défiler">
+    <button type="button" class="bub cslide" data-nav="compteurs" data-target="rttCard"><small>Compteur</small><b id="hbRtt">–</b><span>RTT à poser</span></button>
+    <button type="button" class="bub cslide" data-nav="compteurs" data-target="cpCard"><small>Compteur</small><b id="hbCp">–</b><span>jours de CP</span></button>
+    <button type="button" class="bub cslide" data-nav="poser"><b>+</b><span>Poser des congés</span></button>
   </div>
+  <div class="cnav"><button type="button" class="cbtn" id="cPrev" aria-label="Bulle précédente">‹</button><div class="dots" id="dots"></div><button type="button" class="cbtn" id="cNext" aria-label="Bulle suivante">›</button></div>
 </div></div>
 <div class="wrap">
+  <p class="choose">Que veux-tu faire ?</p>
+  <nav class="menu" aria-label="Menu">
+    <button type="button" class="mbub" id="openSettings" data-nav="profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profil</span></button>
+    <button type="button" class="mbub" data-nav="compteurs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>RTT / CP</span></button>
+    <button type="button" class="mbub" data-nav="poser"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M12 10v7M8.5 13.5h7"/></svg><span>Poser des jours</span></button>
+    <button type="button" class="mbub" data-nav="recap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg><span>Récap</span></button>
+  </nav>
+</div>
+</section>
 
+<section class="view" id="v-compteurs" hidden>
+  <div class="topbar"><div class="wrap"><button type="button" class="back" data-nav="home" aria-label="Retour à l'accueil">‹</button><h2>RTT / CP</h2></div></div>
+<div class="wrap">
   <section class="strip" aria-label="Compteurs">
     <div class="counters">
       <article class="card" id="cpCard">
@@ -200,9 +263,14 @@ dialog{border-radius:26px;border:0;box-shadow:0 20px 60px #0004}
       <div class="frise" id="frise"></div>
     </div>
   </section>
+</div>
+</section>
 
+<section class="view" id="v-poser" hidden>
+  <div class="topbar"><div class="wrap"><button type="button" class="back" data-nav="home" aria-label="Retour à l'accueil">‹</button><h2>Poser des jours</h2></div></div>
+<div class="wrap">
   <section class="strip" aria-labelledby="poserT">
-    <h2 id="poserT">Poser des jours</h2>
+    <h2 id="poserT" class="sr">Poser des jours</h2>
     <form id="req" class="card" novalidate>
       <div class="types" role="radiogroup" aria-label="Type d'absence">
         <label><input type="radio" name="type" id="tCP" value="CP" checked> Congés payés</label>
@@ -224,17 +292,61 @@ dialog{border-radius:26px;border:0;box-shadow:0 20px 60px #0004}
       </div>
     </form>
   </section>
+</div>
+</section>
 
+<section class="view" id="v-recap" hidden>
+  <div class="topbar"><div class="wrap"><button type="button" class="back" data-nav="home" aria-label="Retour à l'accueil">‹</button><h2>Récap</h2></div></div>
+<div class="wrap">
   <section class="strip" aria-labelledby="histT">
     <h2 id="histT">Mes absences posées</h2>
     <div class="filters" id="filters"></div>
     <div id="histWrap"></div>
   </section>
-
-  <footer>
-    <p id="saveState">Données : chargement…</p>
-  </footer>
+  <div class="card recapend">
+    <h3>Mon récap en PDF</h3>
+    <p class="hint">Compteurs CP et RTT et liste des absences, prêts à garder ou à transmettre.</p>
+    <button type="button" class="main" id="recapBtn">Télécharger mon récap</button>
+  </div>
 </div>
+</section>
+
+<section class="view" id="v-profil" hidden>
+  <div class="topbar"><div class="wrap"><button type="button" class="back" data-nav="home" aria-label="Retour à l'accueil">‹</button><h2>Profil</h2></div></div>
+<div class="wrap">
+  <div class="card">
+  <form id="setForm" class="form" novalidate>
+    <div><label for="sNom">Nom</label><input id="sNom"></div>
+    <div><label for="sPrenom">Prénom</label><input id="sPrenom"></div>
+    <div><label for="sEntry">Date d'entrée</label><input type="date" id="sEntry"></div>
+    <div><label for="sSociete">Société</label><input id="sSociete"></div>
+    <div><label for="sService">Service</label><input id="sService"></div>
+    <div><label for="sRespNom">Nom de la responsable</label><input id="sRespNom"></div>
+    <div><label for="sRespMail">Adresse mail de la responsable</label><input type="email" id="sRespMail"></div>
+    <div><label for="sCc">Personnes en copie par défaut (séparer par des virgules)</label><input id="sCc"></div>
+    <div><label for="sStartM">Début de période CP</label><select id="sStartM"></select></div>
+    <div><label for="sAnnual">CP par an (jours ouvrés)</label><input type="number" id="sAnnual" step="0.5" min="0"></div>
+    <div><label for="sRtt">RTT par trimestre</label><input type="number" id="sRtt" step="0.5" min="0"></div>
+    <div style="grid-column:1/-1"><p class="note" style="margin:6px 0 0"><strong>Solde de départ</strong> : à remplir d'après ta dernière fiche de paie si tu n'as pas saisi tout ton historique.</p></div>
+    <div><label for="sReport">CP acquis n-1</label><input type="number" id="sReport" step="0.01"></div>
+    <div><label for="sCpBefore">CP pris, non renseigné dans l’appli</label><input type="number" id="sCpBefore" step="0.5" min="0"></div>
+    <div><label for="sRttBefore">RTT pris, non renseigné dans l’appli</label><input type="number" id="sRttBefore" step="0.5" min="0"></div>
+    <div><label for="sAdj">Ajustement CP</label><input type="number" id="sAdj" step="0.01"></div>
+  </form>
+  <div class="actions"><button class="main" id="saveSettings">Enregistrer</button><button id="closeSet">Annuler</button></div>
+  </div>
+  <p class="note" id="saveState">Données : chargement…</p>
+</div>
+</section>
+
+<nav class="tabbar" id="tabbar" aria-label="Navigation" hidden>
+  <button type="button" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Accueil</span></button>
+  <button type="button" data-nav="compteurs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>RTT / CP</span></button>
+  <button type="button" data-nav="poser"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M12 10v7M8.5 13.5h7"/></svg><span>Poser</span></button>
+  <button type="button" data-nav="recap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg><span>Récap</span></button>
+  <button type="button" data-nav="profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profil</span></button>
+</nav>
+</main>
 
 <dialog id="sendDlg">
   <h2>Envoyer la demande</h2>
@@ -259,28 +371,6 @@ dialog{border-radius:26px;border:0;box-shadow:0 20px 60px #0004}
   <div class="actions"><button id="closeSend">Fermer</button></div>
 </dialog>
 
-<dialog id="setDlg">
-  <h2>Mon profil et règles</h2>
-  <form id="setForm" class="form" novalidate>
-    <div><label for="sNom">Nom</label><input id="sNom"></div>
-    <div><label for="sPrenom">Prénom</label><input id="sPrenom"></div>
-    <div><label for="sEntry">Date d'entrée</label><input type="date" id="sEntry"></div>
-    <div><label for="sSociete">Société</label><input id="sSociete"></div>
-    <div><label for="sService">Service</label><input id="sService"></div>
-    <div><label for="sRespNom">Nom de la responsable</label><input id="sRespNom"></div>
-    <div><label for="sRespMail">Adresse mail de la responsable</label><input type="email" id="sRespMail"></div>
-    <div><label for="sCc">Personnes en copie par défaut (séparer par des virgules)</label><input id="sCc"></div>
-    <div><label for="sStartM">Début de période CP</label><select id="sStartM"></select></div>
-    <div><label for="sAnnual">CP par an (jours ouvrés)</label><input type="number" id="sAnnual" step="0.5" min="0"></div>
-    <div><label for="sRtt">RTT par trimestre</label><input type="number" id="sRtt" step="0.5" min="0"></div>
-    <div style="grid-column:1/-1"><p class="note" style="margin:6px 0 0"><strong>Solde de départ</strong> : à remplir d'après ta dernière fiche de paie si tu n'as pas saisi tout ton historique.</p></div>
-    <div><label for="sReport">CP acquis n-1</label><input type="number" id="sReport" step="0.01"></div>
-    <div><label for="sCpBefore">CP pris, non renseigné dans l’appli</label><input type="number" id="sCpBefore" step="0.5" min="0"></div>
-    <div><label for="sRttBefore">RTT pris, non renseigné dans l’appli</label><input type="number" id="sRttBefore" step="0.5" min="0"></div>
-    <div><label for="sAdj">Ajustement CP</label><input type="number" id="sAdj" step="0.01"></div>
-  </form>
-  <div class="actions"><button class="main" id="saveSettings">Enregistrer</button><button id="closeSet">Annuler</button></div>
-</dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -581,7 +671,6 @@ $('recapBtn').addEventListener('click',async()=>{
   toast(await saveFile(`Recap_conges_${(settings.nom||'').toUpperCase().replace(/[^A-Z]/g,'')}_${iso(today())}.pdf`,buildRecap())||'Récap téléchargé');
 });
 $('cpBarBtn').addEventListener('click',()=>{const d=$('cpDetail'),o=d.hidden;d.hidden=!o;$('cpBarBtn').setAttribute('aria-expanded',String(o))});
-document.querySelectorAll('.bub').forEach(b=>b.addEventListener('click',()=>{const t=$(b.dataset.go);if(t){t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash')}}));
 /* ---------- historique ---------- */
 $('histWrap').addEventListener('change',e=>{const cid=e.target.dataset.com;if(cid){const l=leaves.find(x=>x.id===cid);if(l&&(l.comment||'')!==e.target.value.trim()){putLeave({...l,comment:e.target.value.trim()});toast('Commentaire enregistré')}return}const id=e.target.dataset.id;if(!id)return;const l=leaves.find(x=>x.id===id);if(l)putLeave({...l,status:e.target.value})});
 $('histWrap').addEventListener('click',e=>{
@@ -596,13 +685,43 @@ $('yNext').addEventListener('click',()=>{rttYear=(rttYear??today().getFullYear()
 /* ---------- réglages ---------- */
 $('sStartM').innerHTML=MOIS.map((m,i)=>`<option value="${i+1}">1er ${m}</option>`).join('');
 const SF={sNom:'nom',sPrenom:'prenom',sEntry:'entry',sSociete:'societe',sService:'service',sRespNom:'respNom',sRespMail:'respMail',sCc:'cc',sStartM:'startMonth',sAnnual:'annual',sRtt:'rttQ',sAdj:'adj',sReport:'report',sCpBefore:'cpBefore',sRttBefore:'rttBefore'};
-$('openSettings').addEventListener('click',()=>{for(const[i,k]of Object.entries(SF))$(i).value=settings[k]??'';$('setDlg').showModal()});
-$('closeSet').addEventListener('click',()=>$('setDlg').close());
+function fillSettings(){for(const[i,k]of Object.entries(SF))$(i).value=settings[k]??''}
+$('closeSet').addEventListener('click',()=>{fillSettings();go('home')});
 $('saveSettings').addEventListener('click',async()=>{
   const n={...settings};for(const[i,k]of Object.entries(SF)){const v=$(i).value.trim();n[k]=['startMonth','annual','rttQ','adj','cpBefore','rttBefore'].includes(k)?(v===''?DEF[k]:Number(v)):v}
-  n.rttCarry=false;await putSettings(n);$('setDlg').close();toast('Profil enregistré');
+  n.rttCarry=false;await putSettings(n);toast('Profil enregistré');go('home');
 });
 
+/* ---------- navigation entre écrans ---------- */
+const VIEWS=['home','compteurs','poser','recap','profil'];
+const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+let pendingTarget=null;
+function go(v,target){pendingTarget=target||null;const h=v==='home'?'':'#'+v;if(location.hash!==h){if(h)location.hash=v;else history.pushState(null,'',location.pathname+location.search);show()}else show()}
+function show(){
+  let v=location.hash.slice(1);if(!VIEWS.includes(v))v='home';
+  VIEWS.forEach(x=>{$('v-'+x).hidden=x!==v});
+  $('tabbar').hidden=v==='home';
+  document.querySelectorAll('#tabbar button').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===v?'page':'false'));
+  if(v==='profil')fillSettings();
+  if(v==='home')requestAnimationFrame(()=>{centerSlide(curSlide,false);paint()});
+  const t=pendingTarget&&$(pendingTarget);pendingTarget=null;
+  if(t){requestAnimationFrame(()=>{t.scrollIntoView({behavior:reduce()?'auto':'smooth',block:'start'});t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash')})}else scrollTo(0,0);
+}
+addEventListener('hashchange',show);addEventListener('popstate',show);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b||b.classList.contains('cslide'))return;go(b.dataset.nav,b.dataset.target)});
+/* carrousel de bulles */
+const car=$('carousel'),slides=[...car.querySelectorAll('.cslide')];let curSlide=1;
+$('dots').innerHTML=slides.map((_,i)=>`<button type="button" aria-label="Bulle ${i+1}"></button>`).join('');
+const dots=[...$('dots').children];
+function centerSlide(i,smooth=true){curSlide=Math.max(0,Math.min(slides.length-1,i));if(!car.clientWidth)return;const sl=slides[curSlide];car.scrollTo({left:sl.offsetLeft-(car.clientWidth-sl.offsetWidth)/2,behavior:smooth&&!reduce()?'smooth':'auto'})}
+function paint(){if(!car.clientWidth)return;const c=car.scrollLeft+car.clientWidth/2;let best=0,bd=1e9;slides.forEach((sl,i)=>{const d=Math.abs(sl.offsetLeft+sl.offsetWidth/2-c);if(d<bd){bd=d;best=i}const k=Math.min(d/(sl.offsetWidth+20),1);sl.style.transform=`scale(${1-k*0.3})`;sl.style.opacity=String(1-k*0.25)});slides.forEach((sl,i)=>sl.classList.toggle('active',i===best));dots.forEach((d,i)=>d.classList.toggle('on',i===best));curSlide=best}
+car.addEventListener('scroll',()=>requestAnimationFrame(paint),{passive:true});
+slides.forEach((sl,i)=>sl.addEventListener('click',()=>{if(i!==curSlide||!sl.classList.contains('active')){centerSlide(i);return}go(sl.dataset.nav,sl.dataset.target)}));
+dots.forEach((d,i)=>d.addEventListener('click',()=>centerSlide(i)));
+$('cPrev').addEventListener('click',()=>centerSlide(curSlide-1));$('cNext').addEventListener('click',()=>centerSlide(curSlide+1));
+car.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();centerSlide(curSlide-1)}if(e.key==='ArrowRight'){e.preventDefault();centerSlide(curSlide+1)}});
+new ResizeObserver(()=>{centerSlide(curSlide,false);paint()}).observe(car);
+show();
 /* ---------- stockage ---------- */
 const LK='conges-cache-v1';
 function cache(){try{localStorage.setItem(LK,JSON.stringify({settings,leaves}))}catch{}}
@@ -625,7 +744,7 @@ fromCache();render();
 (async()=>{
   const timer=setTimeout(()=>{$('saveState').textContent='Données : connexion lente, affichage depuis ce navigateur.'},10000);
   try{db=await window.claude?.use?.('db')}catch{db=null}
-  if(!db){clearTimeout(timer);$('saveState').textContent='Données : enregistrées dans ce navigateur uniquement. Elles restent sur cet ordinateur et ne sont envoyées nulle part.';if(!settings.nom)$('openSettings').click();return}
+  if(!db){clearTimeout(timer);$('saveState').textContent='Données : enregistrées dans ce navigateur uniquement. Elles restent sur cet ordinateur et ne sont envoyées nulle part.';if(!settings.nom)go('profil');return}
   db.collection('leaves').onSnapshot(snap=>{clearTimeout(timer);leaves=snap.docs.map(d=>({...d.data(),id:d.id}));$('saveState').textContent='Données : enregistrées en ligne, retrouvées sur tous tes appareils.';render();cache()},err=>{clearTimeout(timer);$('saveState').textContent='Données : lecture en ligne impossible ('+(err?.code||'erreur')+').'});
   db.doc('settings/main').onSnapshot(snap=>{if(snap.exists){settings={...DEF,...snap.data()};render();cache()}},()=>{});
 })();
