@@ -232,6 +232,20 @@ dialog{border-radius:26px;border:0;box-shadow:0 20px 60px #0004}
 #cpCard .k em{font-size:12px}
 .sb b.neg{color:#fff;text-decoration:underline}
 .mcard .mcp b{font-size:24px}
+
+/* sans bulles sur l'écran RTT / CP */
+#cpCard .sb,#rttCard .sb{width:auto;height:auto;border-radius:0;background:none;border:0;color:var(--ink)}
+#cpCard .sb b,#rttCard .sb b{font-size:32px}#cpCard .sb.r b,#rttCard .sb.r b{color:#e95d0f}
+#cpCard .sb span,#rttCard .sb span{color:var(--mute);font-size:13px}
+#cpCard .k strong{width:auto;height:auto;border:0;background:none;border-radius:0;font-size:24px;margin:2px 0}
+.mcard{all:unset;box-sizing:border-box;cursor:pointer;border-radius:14px;padding:10px 10px 12px;min-height:96px;display:flex;flex-direction:column;gap:6px;box-shadow:inset 0 -3px 0 #0000001a;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+.mcard.m4{color:#fff}.mcard:not(.m4){color:#2b2320}
+.mcard:active{transform:scale(.96)}.mcard:focus-visible{outline:3px solid #e95d0f;outline-offset:2px}
+.mcard.sel{outline:3px solid #2b2320;outline-offset:2px}
+.mdetail{margin-top:14px;padding:14px 16px;border-radius:16px;background:#fff6ee;border:1.5px solid #ffcfa8}
+.mdetail h4{margin:0 0 8px;text-transform:capitalize}.mdetail ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}.mdetail li{font-size:14px}
+.mcard.m0{background:#f6c76b}.mcard.m1{background:#ec8b7d}.mcard.m2{background:#9cc8cf}.mcard.m3{background:#bccb73}.mcard.m4{background:#6f8c99}.mcard.m5{background:#adb896}
+.mcard.now{outline:3px solid #e95d0f;outline-offset:2px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -299,6 +313,7 @@ dialog{border-radius:26px;border:0;box-shadow:0 20px 60px #0004}
       <div class="mhead"><button type="button" class="ybtn" id="mPrev" aria-label="Période précédente">‹</button><h3 id="friseTitle">Période en cours</h3><button type="button" class="ybtn" id="mNext" aria-label="Période suivante">›</button></div>
       <p class="hint" id="friseHint"></p>
       <div class="months" id="frise"></div>
+      <div class="mdetail" id="mDetail" aria-live="polite" hidden></div>
     </div>
   </section>
 </div>
@@ -421,7 +436,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const MC=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 const DEF={nom:'',prenom:'',entry:'',societe:'',service:'',respNom:'',respMail:'',cc:'',startMonth:6,annual:25,rttQ:1,adj:0,rttCarry:false,report:25,cpBefore:0,rttBefore:0};
-let settings={...DEF},leaves=[],db=null,filter='tous',rttYear=null,lastSend=null,gridOff=0,recapYear=null;
+let settings={...DEF},leaves=[],db=null,filter='tous',rttYear=null,lastSend=null,gridOff=0,recapYear=null,selMonth=null;
 
 /* ---------- dates ---------- */
 const pad=n=>String(n).padStart(2,'0');
@@ -518,14 +533,14 @@ function render(){
   $('quarters').innerHTML=r.qs.map(q=>`<div class="q ${q.acq?'on':''} ${q.pos?'used':''}">T${q.q+1}<b>${q.eligible?fmt(q.pos)+' / '+fmt(settings.rttQ):'–'}</b>${!q.eligible?'avant entrée':q.futur?'à venir':'acquis'}</div>`).join('');
   // grille des mois (juin -> mai)
   const P=periodOf(new Date(c.cur.start.getFullYear()+gridOff,c.cur.start.getMonth(),1));
-  $('friseTitle').textContent=`Période ${P.label}`;$('friseHint').textContent=`Du ${fr(P.start)} au ${fr(P.end)} : jours posés par mois. Les pastilles indiquent les jours de CP.`;
+  $('friseTitle').textContent=`Période ${P.label}`;$('friseHint').textContent=`Du ${fr(P.start)} au ${fr(P.end)} : jours posés par mois. Touche un mois pour voir le détail.`;
+  const mdet=$('mDetail');if(selMonth==null){mdet.hidden=true}else{const s0=new Date(P.start.getFullYear(),P.start.getMonth()+selMonth,1),e0=addD(new Date(s0.getFullYear(),s0.getMonth()+1,1),-1);const ls=leaves.filter(l=>active(l)&&daysOf(l,s0,e0)>0).sort((x,y)=>x.start.localeCompare(y.start));mdet.hidden=false;mdet.innerHTML=`<h4>${MOIS[s0.getMonth()]} ${s0.getFullYear()}</h4>`+(ls.length?`<ul>${ls.map(l=>`<li><span class="tag t-${esc(l.type)}">${esc(typeLbl(l))}</span> ${l.half?'le '+fr(l.start)+' (½)':(l.start===(l.end||l.start)?'le '+fr(l.start):'du '+fr(l.start)+' au '+fr(l.end))} · <b>${fmt(daysOf(l,s0,e0))} j</b> ${ST[l.status]?'· '+ST[l.status].toLowerCase():''}</li>`).join('')}</ul>`:'<p class="note">Aucun jour posé ce mois-ci.</p>')}
   $('frise').innerHTML=[...Array(12)].map((_,i)=>{const s0=new Date(P.start.getFullYear(),P.start.getMonth()+i,1),e0=addD(new Date(s0.getFullYear(),s0.getMonth()+1,1),-1);
     const ls=leaves.filter(l=>active(l));const sum=ty=>ls.filter(l=>l.type===ty).reduce((n,l)=>n+daysOf(l,s0,e0),0);
     const cp=sum('CP'),rtt=sum('RTT'),au=sum('AUTRE');
-    const days=[];ls.filter(l=>l.type==='CP').forEach(l=>{let a=parse(l.start),z=parse(l.end||l.start);if(a<s0)a=s0;if(z>e0)z=e0;for(let d=a;d<=z;d=addD(d,1))if(isWork(d))days.push(d.getDate())});
     const now=s0.getMonth()===t.getMonth()&&s0.getFullYear()===t.getFullYear();
     
-    const parts=[[cp,'CP'],[rtt,'RTT'],[au,'autre']].filter(x=>x[0]);return `<div class="mcard m${i%6}${now?' now':''}"><h4>${MOIS[s0.getMonth()].toUpperCase()}<small>${s0.getFullYear()}</small></h4>${parts.length?parts.map(([v,n])=>`<div class="mcp"><b>${fmt(v)}</b><span>${n}</span></div>`).join(''):'<div class="mcp"><b>0</b></div>'}<div class="dchips">${[...new Set(days)].sort((x,y)=>x-y).map(d=>`<i>${d}</i>`).join('')}</div></div>`}).join('');
+    const parts=[[cp,'CP'],[rtt,'RTT'],[au,'autre']].filter(x=>x[0]);const sel=selMonth===i;return `<button type="button" class="mcard m${i%6}${now?' now':''}${sel?' sel':''}" data-m="${i}" aria-expanded="${sel}" aria-controls="mDetail"><h4>${MOIS[s0.getMonth()].toUpperCase()}<small>${s0.getFullYear()}</small></h4>${parts.length?parts.map(([v,n])=>`<div class="mcp"><b>${fmt(v)}</b><span>${n}</span></div>`).join(''):'<div class="mcp"><b>0</b></div>'}</button>`}).join('');
   renderHist();preview();
 }
 const typeLbl=l=>l.type==='AUTRE'?(l.label||'Autre'):l.type==='CP'?'CP':'RTT';
@@ -747,7 +762,8 @@ $('histWrap').addEventListener('click',e=>{
 });
 $('filters').addEventListener('click',e=>{const f=e.target.dataset.f;if(f){filter=f;renderHist()}});
 $('recapY').addEventListener('change',e=>{recapYear=+e.target.value;renderHist()});
-$('mPrev').addEventListener('click',()=>{gridOff--;render()});$('mNext').addEventListener('click',()=>{gridOff++;render()});
+$('mPrev').addEventListener('click',()=>{gridOff--;selMonth=null;render()});$('mNext').addEventListener('click',()=>{gridOff++;selMonth=null;render()});
+$('frise').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const i=+b.dataset.m;selMonth=selMonth===i?null:i;render();if(selMonth!=null)$('mDetail').scrollIntoView({block:'nearest',behavior:reduce()?'auto':'smooth'})});
 $('yPrev').addEventListener('click',()=>{rttYear=(rttYear??today().getFullYear())-1;render()});
 $('yNext').addEventListener('click',()=>{rttYear=(rttYear??today().getFullYear())+1;render()});
 
