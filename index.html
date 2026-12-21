@@ -252,6 +252,11 @@ dialog{border-radius:26px;border:0;box-shadow:0 20px 60px #0004}
 #v-home .hero{background:linear-gradient(160deg,#fff6ee 0%,#ffe2c8 100%);box-shadow:0 10px 30px #f5a26a26}
 #v-home .cslide:not(.active){background:radial-gradient(circle at 32% 25%,#fff1e4,#ffc89c 80%)}
 #v-home .cbtn{background:#ffffffb3}
+#v-home .ttl{align-items:center;gap:14px}
+#v-home .cplogo,#v-home .cplogo{width:60px;height:60px;margin:0;border-radius:16px}
+#v-home h1{font-family:"Inter Display",Inter,sans-serif;font-weight:600;font-size:clamp(26px,3.4vw,34px);letter-spacing:-.01em;line-height:1.1}
+#v-home .sub{font-size:14px;margin-top:4px}
+@media(max-width:600px){#v-home .cplogo{width:56px;height:56px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
