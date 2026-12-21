@@ -515,7 +515,7 @@ function rttYearState(y){
 /* ---------- rendu ---------- */
 function render(){
   const s=settings,name=[s.prenom,s.nom].filter(Boolean).join(' ');
-  $('hello').textContent=name?'Les congés de '+s.prenom:'Mes congés';
+  $('hello').textContent=(s.prenom?'Bonjour '+s.prenom:'Bonjour')+' ☀️';
   const c=cpState(),t=today();
   $('periodline').textContent=`Aujourd'hui ${fr(t)}`;
   $('cpHint').textContent='Acquis = débloqué durant n-1. En cours = en cours d’acquisition.';
