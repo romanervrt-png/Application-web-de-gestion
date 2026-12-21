@@ -246,6 +246,8 @@ dialog{border-radius:26px;border:0;box-shadow:0 20px 60px #0004}
 .mdetail h4{margin:0 0 8px;text-transform:capitalize}.mdetail ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}.mdetail li{font-size:14px}
 .mcard.m0{background:#f6c76b}.mcard.m1{background:#ec8b7d}.mcard.m2{background:#9cc8cf}.mcard.m3{background:#bccb73}.mcard.m4{background:#6f8c99}.mcard.m5{background:#adb896}
 .mcard.now{outline:3px solid #e95d0f;outline-offset:2px}
+.custom{display:flex;gap:12px;justify-content:center;margin:-4px 0 14px;flex-wrap:wrap}.custom label{display:block;font-size:13px;font-weight:600}
+.yearpick select{max-width:100%}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -352,7 +354,8 @@ dialog{border-radius:26px;border:0;box-shadow:0 20px 60px #0004}
   <div class="topbar"><div class="wrap"><button type="button" class="back" data-nav="home" aria-label="Retour à l'accueil">‹</button><h2>Récap</h2></div></div>
 <div class="wrap">
   <section class="strip" aria-labelledby="histT">
-    <div class="yearpick"><label for="recapY">Année</label><select id="recapY"></select></div>
+    <div class="yearpick"><label for="recapY">Période</label><select id="recapY"></select></div>
+    <div class="custom" id="customWrap" hidden><div><label for="rFrom">Du</label><input type="date" id="rFrom"></div><div><label for="rTo">Au</label><input type="date" id="rTo"></div></div>
     <div class="sums" id="sums"></div>
     <h2 id="histT">Mes absences posées <span id="histY"></span></h2>
     <div class="filters" id="filters"></div>
@@ -360,7 +363,7 @@ dialog{border-radius:26px;border:0;box-shadow:0 20px 60px #0004}
   </section>
   <div class="card recapend">
     <h3>Mon récap en PDF</h3>
-    <p class="hint" id="recapHint">Compteurs CP et RTT et liste des absences de l’année choisie.</p>
+    <p class="hint" id="recapHint">Compteurs CP et RTT et liste des absences de la période choisie.</p>
     <button type="button" class="main" id="recapBtn">Télécharger mon récap</button>
   </div>
 </div>
@@ -406,14 +409,14 @@ dialog{border-radius:26px;border:0;box-shadow:0 20px 60px #0004}
 <dialog id="sendDlg">
   <h2>Envoyer la demande</h2>
   <p class="note" id="sendSummary"></p>
+  <input type="hidden" id="mTo"><input type="hidden" id="mCc">
   <ol class="steps">
-    <li><strong>Destinataires</strong><div class="form" style="margin-top:8px"><div><label for="mTo">À</label><input type="email" id="mTo" autocomplete="off"></div><div><label for="mCc">Copie (cc), séparer par des virgules</label><input id="mCc" autocomplete="off" placeholder="prenom.nom@exemple.fr"></div></div></li>
     <li><strong>Vérifier le mail</strong>
       <div class="mailbox" id="mailPreview"></div>
     </li>
     <li id="shareStep"><strong>Envoyer avec le PDF en pièce jointe</strong>
-      <div class="actions" style="margin-top:8px"><button class="main" id="shareBtn">Choisir ma messagerie (PDF joint)</button><button id="cpTo">Copier l'adresse</button></div>
-      <p class="note" style="margin:8px 0 0">Gmail, Outlook, Mail ou une autre application : le PDF est joint automatiquement. Le destinataire ne peut pas être prérempli par ce partage, colle-le avec « Copier l'adresse ».</p>
+      <div class="actions" style="margin-top:8px"><button class="main" id="shareBtn">Choisir ma messagerie (PDF joint)</button></div>
+      <p class="note" style="margin:8px 0 0">Gmail, Outlook, Mail ou une autre application : le PDF est joint automatiquement.</p>
       <p class="note" id="shareState" role="status" style="margin:6px 0 0;color:var(--ink)"></p>
     </li>
   </ol>
@@ -436,7 +439,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const MC=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 const DEF={nom:'',prenom:'',entry:'',societe:'',service:'',respNom:'',respMail:'',cc:'',startMonth:6,annual:25,rttQ:1,adj:0,rttCarry:false,report:25,cpBefore:0,rttBefore:0};
-let settings={...DEF},leaves=[],db=null,filter='tous',rttYear=null,lastSend=null,gridOff=0,recapYear=null,selMonth=null;
+let settings={...DEF},leaves=[],db=null,filter='tous',rttYear=null,lastSend=null,gridOff=0,recapSel=null,selMonth=null;
 
 /* ---------- dates ---------- */
 const pad=n=>String(n).padStart(2,'0');
@@ -548,9 +551,9 @@ const ST={demandee:'Demandée',validee:'Validée',refusee:'Refusée'};
 function renderHist(){
   const fs=['tous','CP','RTT','AUTRE'];
   $('filters').innerHTML=fs.map(f=>`<button class="small" data-f="${f}" aria-pressed="${filter===f}">${f==='tous'?'Tout':f==='AUTRE'?'Autres':f}</button>`).join('');
-  const Y=recapYearSel();renderSums(Y);$('histY').textContent='en '+Y;
-  const rows=leaves.filter(l=>(filter==='tous'||l.type===filter)&&inYear(l,Y)).sort((a,b)=>b.start.localeCompare(a.start));
-  if(!rows.length){$('histWrap').innerHTML=`<p class="note">Aucune absence enregistrée en ${Y}.</p>`;return}
+  const R=recapRange();renderSums(R);$('histY').textContent=R.short;
+  const rows=leaves.filter(l=>(filter==='tous'||l.type===filter)&&inRange(l,R)).sort((a,b)=>b.start.localeCompare(a.start));
+  if(!rows.length){$('histWrap').innerHTML=`<p class="note">Aucune absence enregistrée ${R.short}.</p>`;return}
   $('histWrap').innerHTML=`<table class="stack"><thead><tr><th>Type</th><th>Du</th><th>Au</th><th>Jours ouvrés</th><th>Statut</th><th>Remplaçant / commentaire</th><th>Actions</th></tr></thead><tbody>${rows.map(l=>`<tr><td><span class="tag t-${esc(l.type)}">${esc(typeLbl(l))}</span></td><td>${fr(l.start)}${l.half?' (½)':''}${l.imputeQ?' · imputé '+esc(l.imputeQ.replace('-',' ')):''}</td><td>${fr(l.end||l.start)}</td><td>${fmt(daysOf(l))}</td><td><select class="st" data-id="${esc(l.id)}" aria-label="Statut">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${l.status===k?'selected':''}>${v}</option>`).join('')}</select></td><td>${l.type==='AUTRE'?`<input class="st" style="width:100%" data-com="${esc(l.id)}" value="${esc(l.comment||'')}" placeholder="Ajouter un commentaire" aria-label="Commentaire">`:esc(l.remplacant||'')}</td><td><div class="rowact">${l.type!=='AUTRE'?`<button class="small" data-send="${esc(l.id)}">${l.sentAt||l.sharedAt?'Renvoyer':'Envoyer'}</button>`:''}${l.sentAt?`<span class="note">envoyée le ${fr(new Date(l.sentAt))}</span>`:l.sharedAt?`<span class="note">partagée le ${fr(new Date(l.sharedAt))}</span>`:''}<button class="small" data-del="${esc(l.id)}">Supprimer</button></div></td></tr>`).join('')}</tbody></table>`;
 }
 addEventListener('claude:export',e=>e.detail.setRows('#histWrap table',leaves.map(l=>({Type:typeLbl(l),Du:fr(l.start),Au:fr(l.end||l.start),'Jours ouvrés':fmt(daysOf(l)),Statut:ST[l.status]||'',Remplaçant:l.remplacant||''}))));
@@ -687,7 +690,6 @@ $('shareBtn').addEventListener('click',()=>{
     if(e?.name!=='AbortError')$('manual').open=true;
   });
 });
-$('cpTo').addEventListener('click',async()=>{const m=mailOf(lastSend);const t=[m.to,m.cc].filter(Boolean).join(', ');try{await navigator.clipboard.writeText(t);toast('Adresse copiée')}catch{toast('Copie refusée par le navigateur')}});
 /* ---------- téléchargement ---------- */
 async function saveFile(filename,blob){
   if(window.claude?.use){
@@ -698,10 +700,29 @@ async function saveFile(filename,blob){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);return '';
 }
 /* ---------- récap par année ---------- */
-const inYear=(l,Y)=>{const a=parse(l.start),z=parse(l.end||l.start);return a<=new Date(Y,11,31)&&z>=new Date(Y,0,1)};
-function recapYears(){const t=today().getFullYear();let lo=t,hi=t;const e=parse(settings.entry);if(e)lo=Math.min(lo,e.getFullYear());leaves.forEach(l=>{const y=+l.start.slice(0,4);if(y)lo=Math.min(lo,y),hi=Math.max(hi,y)});const r=[];for(let y=hi;y>=lo;y--)r.push(y);return r}
-function recapYearSel(){const ys=recapYears(),t=today().getFullYear();if(!ys.includes(recapYear))recapYear=t;const sel=$('recapY');const h=ys.map(y=>`<option value="${y}" ${y===recapYear?'selected':''}>${y}</option>`).join('');if(sel.innerHTML!==h)sel.innerHTML=h;sel.value=recapYear;return recapYear}
-/* CP d'une période quelconque : acquis, pris, restant */
+const inRange=(l,R)=>{const a=parse(l.start),z=parse(l.end||l.start);return a<=R.to&&z>=R.from};
+function recapPeriods(){const c=cpState();let lo=c.cur.start.getFullYear(),hi=lo;const e=parse(settings.entry);if(e)lo=Math.min(lo,periodOf(e).start.getFullYear());leaves.forEach(l=>{const d=parse(l.start);if(d){const y=periodOf(d).start.getFullYear();lo=Math.min(lo,y);hi=Math.max(hi,y)}});const r=[];for(let y=hi;y>=lo;y--)r.push(periodOf(new Date(y,settings.startMonth-1,1)));return r}
+function recapRange(){
+  const ps=recapPeriods(),c=cpState(),sel=$('recapY');
+  const opts=ps.map(p=>`<option value="P${p.start.getFullYear()}">${p.label} (${MC[p.start.getMonth()]} ${p.start.getFullYear()} à ${MC[p.end.getMonth()]} ${p.end.getFullYear()})</option>`).join('')+'<option value="custom">Dates au choix…</option>';
+  if(sel.innerHTML!==opts)sel.innerHTML=opts;
+  if(!recapSel||(recapSel!=='custom'&&!ps.some(p=>'P'+p.start.getFullYear()===recapSel)))recapSel='P'+c.cur.start.getFullYear();
+  sel.value=recapSel;$('customWrap').hidden=recapSel!=='custom';
+  if(recapSel==='custom'){
+    if(!$('rFrom').value)$('rFrom').value=iso(c.cur.start);if(!$('rTo').value)$('rTo').value=iso(c.cur.end);
+    let from=parse($('rFrom').value),to=parse($('rTo').value);if(to<from)[from,to]=[to,from];
+    return{from,to,custom:true,label:`du ${fr(from)} au ${fr(to)}`,short:`du ${fr(from)} au ${fr(to)}`,file:iso(from)+'_'+iso(to)};
+  }
+  const P=periodOf(new Date(+recapSel.slice(1),settings.startMonth-1,1));
+  return{from:P.start,to:P.end,P,label:`période ${P.label} : du ${fr(P.start)} au ${fr(P.end)}`,short:`sur ${P.label}`,file:P.label};
+}
+/* RTT sur un intervalle : trimestres commencés dans l'intervalle */
+function rttRange(from,to){
+  const t=today(),entry=parse(settings.entry);let acq=0,full=0,pos=0;const qs=[];
+  for(let y=from.getFullYear();y<=to.getFullYear();y++)for(let q=0;q<4;q++){const s0=new Date(y,q*3,1),e0=addD(new Date(y,q*3+3,1),-1);if(s0<from||s0>to)continue;const elig=!entry||e0>=entry;if(!elig)continue;full+=settings.rttQ;if(s0<=t)acq+=settings.rttQ;const qk=y+'-T'+(q+1);const p=leaves.filter(l=>l.type==='RTT'&&active(l)).reduce((n,l)=>n+(l.imputeQ?(l.imputeQ===qk?daysOf(l):0):daysOf(l,s0,e0)),0);pos+=p;qs.push({lbl:'T'+(q+1)+' '+y,pos:p})}
+  if(t>=from&&t<=to)pos+=Number(settings.rttBefore)||0;
+  return{acq,full,pos,solde:acq-pos,qs};
+}
 function cpPeriod(P){
   const c=cpState();
   if(+P.start===+c.cur.start)return{P,acq:c.n1+c.enc,n1:c.n1,enc:c.enc,pris:c.pos,rest:c.solde,cur:true};
@@ -710,37 +731,39 @@ function cpPeriod(P){
   while(p.start<P.start){const pos=cpIn(p),from=Math.min(Math.max(n1,0),pos);n1=n1-from+Math.ceil(acquired(p,p.end)-1e-9)+bonus(p)-(pos-from);p=periodOf(addD(p.end,1))}
   const enc=Math.ceil(acquired(P,P.end)-1e-9)+bonus(P),pris=cpIn(P);return{P,acq:n1+enc,n1,enc,pris,rest:n1+enc-pris}
 }
-function recapData(Y){
-  const c=cpState(),ty=today().getFullYear();
-  const P=Y===ty?c.cur:periodOf(new Date(Y,11,31));
-  return{cp:cpPeriod(P),rtt:rttYearState(Y)};
+function recapData(R){
+  let cp;
+  if(R.P)cp=cpPeriod(R.P);
+  else{const pris=leaves.filter(l=>l.type==='CP'&&active(l)).reduce((n,l)=>n+daysOf(l,R.from,R.to),0);cp={custom:true,pris}}
+  return{cp,rtt:rttRange(R.from,R.to)};
 }
-function renderSums(Y){
-  const {cp,rtt}=recapData(Y);
-  const bub=(lbl,v,cls)=>`<div class="sb ${cls}"><b>${fmt(v)}</b><span>${lbl}</span></div>`;
-  $('sums').innerHTML=`<article class="card sum"><h3>Congés payés</h3><p class="hint">Période ${cp.P.label} : ${fr(cp.P.start)} au ${fr(cp.P.end)}${cp.cur?' · à date':cp.futur?' · prévision':''}</p><div class="sbs">${bub('acquis',cp.acq,'a')}${bub('pris',cp.pris,'p')}${bub('restant',cp.rest,'r')}</div><p class="note">${cp.futur?'Acquis = solde projeté de la période précédente.':`Dont ${fmt(cp.n1)} acquis n-1 et ${fmt(cp.enc)} ${cp.cur?'en cours d’acquisition':'acquis sur la période'}.`}</p></article>
-  <article class="card sum"><h3>RTT</h3><p class="hint">Année ${Y} : du 01/01/${Y} au 31/12/${Y}</p><div class="sbs">${bub('acquis',rtt.acq,'a')}${bub('pris',rtt.pos,'p')}${bub('restant',rtt.solde,'r')}</div><p class="note">${rtt.qs.map(q=>'T'+(q.q+1)+' : '+fmt(q.pos)).join(' · ')}</p></article>`;
+function renderSums(R){
+  const {cp,rtt}=recapData(R);
+  const bub=(lbl,v,cls)=>`<div class="sb ${cls}"><b>${v==null?'–':fmt(v)}</b><span>${lbl}</span></div>`;
+  $('sums').innerHTML=`<article class="card sum"><h3>Congés payés</h3><p class="hint">${cp.custom?'Du '+fr(R.from)+' au '+fr(R.to):`Période ${cp.P.label} : ${fr(cp.P.start)} au ${fr(cp.P.end)}${cp.cur?' · à date':cp.futur?' · prévision':''}`}</p><div class="sbs">${bub('acquis',cp.custom?null:cp.acq,'a')}${bub('pris',cp.pris,'p')}${bub('restant',cp.custom?null:cp.rest,'r')}</div><p class="note">${cp.custom?'Acquis et restant se calculent sur une période CP complète (juin à mai).':cp.futur?'Acquis = solde projeté de la période précédente.':`Dont ${fmt(cp.n1)} acquis n-1 et ${fmt(cp.enc)} ${cp.cur?'en cours d’acquisition':'acquis sur la période'}.`}</p></article>
+  <article class="card sum"><h3>RTT</h3><p class="hint">Trimestres commençant du ${fr(R.from)} au ${fr(R.to)}</p><div class="sbs">${bub('acquis',rtt.acq,'a')}${bub('pris',rtt.pos,'p')}${bub('restant',rtt.solde,'r')}</div><p class="note">${rtt.qs.map(q=>q.lbl+' : '+fmt(q.pos)).join(' · ')||'Aucun trimestre dans cette période.'}</p></article>`;
 }
 /* ---------- récap PDF ---------- */
 function buildRecap(){
-  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:'a4'});const s=settings,t=today(),y=recapYearSel(),D=recapData(y),cp=D.cp,r=D.rtt;
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:'a4'});const s=settings,t=today(),R=recapRange(),D=recapData(R),cp=D.cp,r=D.rtt;
   const name=[s.prenom,(s.nom||'').toUpperCase()].filter(Boolean).join(' ');
   let Y=60;const L=50,W=495;
-  doc.setFont('helvetica','bold');doc.setFontSize(20);doc.text('Récapitulatif congés CP et RTT '+y,L,Y);Y+=22;
+  doc.setFont('helvetica','bold');doc.setFontSize(20);doc.text('Récapitulatif congés CP et RTT',L,Y);Y+=22;
   doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(90);
-  doc.text(`${name} · ${s.societe||''} · ${s.service||''} · entrée le ${fr(s.entry)} · édité le ${fr(t)}`,L,Y);Y+=30;doc.setTextColor(0);
+  doc.text(`${name} · ${s.societe||''} · ${s.service||''} · entrée le ${fr(s.entry)} · édité le ${fr(t)}`,L,Y);Y+=18;doc.text('Période : '+R.label,L,Y);Y+=28;doc.setTextColor(0);
   const box=(title,rows)=>{doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(title,L,Y);Y+=8;doc.setDrawColor(10,37,64);doc.setLineWidth(1);doc.line(L,Y,L+W,Y);Y+=18;doc.setFontSize(11);
     rows.forEach(([k,v,n])=>{doc.setFont('helvetica','normal');doc.text(k,L,Y);doc.setFont('helvetica','bold');doc.text(v,L+260,Y,{align:'right'});if(n){doc.setFont('helvetica','normal');doc.setTextColor(110);doc.text(n,L+280,Y);doc.setTextColor(0)}Y+=18});Y+=14};
-  box(`Congés payés · période du ${fr(cp.P.start)} au ${fr(cp.P.end)}`,[
+  if(cp.custom)box(`Congés payés · du ${fr(R.from)} au ${fr(R.to)}`,[['CP pris',fmt(cp.pris),'acquis et restant : voir une période CP complète']]);
+  else box(`Congés payés · période du ${fr(cp.P.start)} au ${fr(cp.P.end)}`,[
     ['CP acquis',fmt(cp.acq),cp.futur?'solde projeté de la période précédente':`dont ${fmt(cp.n1)} acquis n-1 et ${fmt(cp.enc)} ${cp.cur?'en cours':'sur la période'}`],
     ['CP pris',fmt(cp.pris),''],
     ['CP restant',fmt(cp.rest),cp.cur?'à date':cp.futur?'prévision':'en fin de période']]);
-  box(`RTT · année ${y}`,[['RTT acquis',fmt(r.acq),`${fmt(r.full)} sur l'année`],['RTT pris',fmt(r.pos),r.qs.map(q=>'T'+(q.q+1)+' : '+fmt(q.pos)).join('  ')],['RTT restant',fmt(r.solde),'']]);
-  doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text('Absences posées en '+y,L,Y);Y+=8;doc.line(L,Y,L+W,Y);Y+=16;
+  box(`RTT · trimestres du ${fr(R.from)} au ${fr(R.to)}`,[['RTT acquis',fmt(r.acq),`${fmt(r.full)} sur la période`],['RTT pris',fmt(r.pos),r.qs.map(q=>q.lbl+' : '+fmt(q.pos)).join('  ')],['RTT restant',fmt(r.solde),'']]);
+  doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text('Absences posées',L,Y);Y+=8;doc.line(L,Y,L+W,Y);Y+=16;
   const cols=[['Type',L],['Du',L+150],['Au',L+250],['Jours',L+350],['Statut',L+410]];
   const head=()=>{doc.setFontSize(10);doc.setFont('helvetica','bold');cols.forEach(([h,x])=>doc.text(h,x,Y));Y+=14;doc.setFont('helvetica','normal')};
   head();
-  [...leaves].filter(l=>inYear(l,y)).sort((a,b)=>a.start.localeCompare(b.start)).forEach(l=>{
+  [...leaves].filter(l=>inRange(l,R)).sort((a,b)=>a.start.localeCompare(b.start)).forEach(l=>{
     if(Y>790){doc.addPage();Y=60;head()}
     const v=[typeLbl(l)+(l.imputeQ?' ('+l.imputeQ.replace('-',' ')+')':''),fr(l.start)+(l.half?' ½':''),fr(l.end||l.start),fmt(daysOf(l)),ST[l.status]||''];
     cols.forEach(([,x],i)=>doc.text(String(v[i]),x,Y));Y+=15;
@@ -750,7 +773,7 @@ function buildRecap(){
 }
 $('recapBtn').addEventListener('click',async()=>{
   if(!window.jspdf){toast('Le générateur PDF ne s’est pas chargé, recharge la page.');return}
-  toast(await saveFile(`Recap_conges_${recapYearSel()}_${(settings.nom||'').toUpperCase().replace(/[^A-Z]/g,'')}_${iso(today())}.pdf`,buildRecap())||'Récap téléchargé');
+  toast(await saveFile(`Recap_conges_${recapRange().file}_${(settings.nom||'').toUpperCase().replace(/[^A-Z]/g,'')}_${iso(today())}.pdf`,buildRecap())||'Récap téléchargé');
 });
 $('cpBarBtn').addEventListener('click',()=>{const d=$('cpDetail'),o=d.hidden;d.hidden=!o;$('cpBarBtn').setAttribute('aria-expanded',String(o))});
 /* ---------- historique ---------- */
@@ -761,7 +784,8 @@ $('histWrap').addEventListener('click',e=>{
   if(del){if(e.target.dataset.armed){removeLeave(del)}else{e.target.dataset.armed=1;e.target.textContent='Confirmer ?';setTimeout(()=>{if(e.target.isConnected){delete e.target.dataset.armed;e.target.textContent='Supprimer'}},4000)}}
 });
 $('filters').addEventListener('click',e=>{const f=e.target.dataset.f;if(f){filter=f;renderHist()}});
-$('recapY').addEventListener('change',e=>{recapYear=+e.target.value;renderHist()});
+$('recapY').addEventListener('change',e=>{recapSel=e.target.value;renderHist()});
+['rFrom','rTo'].forEach(i=>$(i).addEventListener('change',()=>renderHist()));
 $('mPrev').addEventListener('click',()=>{gridOff--;selMonth=null;render()});$('mNext').addEventListener('click',()=>{gridOff++;selMonth=null;render()});
 $('frise').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const i=+b.dataset.m;selMonth=selMonth===i?null:i;render();if(selMonth!=null)$('mDetail').scrollIntoView({block:'nearest',behavior:reduce()?'auto':'smooth'})});
 $('yPrev').addEventListener('click',()=>{rttYear=(rttYear??today().getFullYear())-1;render()});
