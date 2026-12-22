@@ -455,7 +455,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const MC=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 const DEF={nom:'',prenom:'',entry:'',societe:'',service:'',respNom:'',respMail:'',cc:'',startMonth:6,annual:25,rttQ:1,adj:0,rttCarry:false,report:25,cpBefore:0,rttBefore:0};
-let settings={...DEF},leaves=[],db=null,filter='tous',rttYear=null,lastSend=null,gridOff=0,recapSel=null,selMonth=null;
+let settings={...DEF},leaves=[],db=null,filter='tous',rttYear=null,lastSend=null,gridOff=0,recapSel=null,rttRecapY=null,selMonth=null;
 
 /* ---------- dates ---------- */
 const pad=n=>String(n).padStart(2,'0');
@@ -752,13 +752,13 @@ function recapData(R){
   let cp;
   if(R.P)cp=cpPeriod(R.P);
   else{const pris=leaves.filter(l=>l.type==='CP'&&active(l)).reduce((n,l)=>n+daysOf(l,R.from,R.to),0);cp={custom:true,pris}}
-  return{cp,rtt:rttRange(R.from,R.to)};
+  const y=rttRecapY??R.from.getFullYear();const r=rttYearState(y);return{cp,rtt:{...r,y,qs:r.qs.map(q=>({lbl:'T'+(q.q+1),pos:q.pos}))}};
 }
 function renderSums(R){
   const {cp,rtt}=recapData(R);
   const bub=(lbl,v,cls)=>`<div class="sb ${cls}"><b>${v==null?'–':fmt(v)}</b><span>${lbl}</span></div>`;
   $('sums').innerHTML=`<article class="card sum"><h3>Congés payés</h3><p class="hint">${cp.custom?'Du '+fr(R.from)+' au '+fr(R.to):`Période ${cp.P.label} : ${fr(cp.P.start)} au ${fr(cp.P.end)}${cp.cur?' · à date':cp.futur?' · prévision':''}`}</p><div class="sbs">${bub('acquis',cp.custom?null:cp.acq,'a')}${bub('pris',cp.pris,'p')}${bub('restant',cp.custom?null:cp.rest,'r')}</div><p class="note">${cp.custom?'Acquis et restant se calculent sur une période CP complète (juin à mai).':cp.futur?'Acquis = solde projeté de la période précédente.':`Dont ${fmt(cp.n1)} acquis n-1${cp.anc?', '+fmt(cp.anc)+' d’ancienneté':''} et ${fmt(cp.enc)} ${cp.cur?'en cours d’acquisition':'acquis sur la période'}.`}</p></article>
-  <article class="card sum"><h3>RTT</h3><p class="hint">Trimestres commençant du ${fr(R.from)} au ${fr(R.to)}</p><div class="sbs">${bub('acquis',rtt.acq,'a')}${bub('pris',rtt.pos,'p')}${bub('restant',rtt.solde,'r')}</div><p class="note">${rtt.qs.map(q=>q.lbl+' : '+fmt(q.pos)).join(' · ')||'Aucun trimestre dans cette période.'}</p></article>`;
+  <article class="card sum"><div class="mhead"><button type="button" class="ybtn" data-ry="-1" aria-label="Année RTT précédente">‹</button><h3>RTT ${rtt.y}</h3><button type="button" class="ybtn" data-ry="1" aria-label="Année RTT suivante">›</button></div><p class="hint" style="text-align:center">Du 01/01/${rtt.y} au 31/12/${rtt.y}</p><div class="sbs">${bub('acquis',rtt.acq,'a')}${bub('pris',rtt.pos,'p')}${bub('restant',rtt.solde,'r')}</div><p class="note">${rtt.qs.map(q=>q.lbl+' : '+fmt(q.pos)).join(' · ')||'Aucun trimestre dans cette période.'}</p></article>`;
 }
 /* ---------- récap PDF ---------- */
 function buildRecap(){
@@ -775,7 +775,7 @@ function buildRecap(){
     ['CP acquis',fmt(cp.acq),cp.futur?'solde projeté de la période précédente':`dont ${fmt(cp.n1)} acquis n-1${cp.anc?', '+fmt(cp.anc)+' ancienneté':''} et ${fmt(cp.enc)} ${cp.cur?'en cours':'sur la période'}`],
     ['CP pris',fmt(cp.pris),''],
     ['CP restant',fmt(cp.rest),cp.cur?'à date':cp.futur?'prévision':'en fin de période']]);
-  box(`RTT · trimestres du ${fr(R.from)} au ${fr(R.to)}`,[['RTT acquis',fmt(r.acq),`${fmt(r.full)} sur la période`],['RTT pris',fmt(r.pos),r.qs.map(q=>q.lbl+' : '+fmt(q.pos)).join('  ')],['RTT restant',fmt(r.solde),'']]);
+  box(`RTT · année ${r.y} : du 01/01/${r.y} au 31/12/${r.y}`,[['RTT acquis',fmt(r.acq),`${fmt(r.full)} sur l'année`],['RTT pris',fmt(r.pos),r.qs.map(q=>q.lbl+' : '+fmt(q.pos)).join('  ')],['RTT restant',fmt(r.solde),'']]);
   doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text('Absences posées',L,Y);Y+=8;doc.line(L,Y,L+W,Y);Y+=16;
   const cols=[['Type',L],['Du',L+150],['Au',L+250],['Jours',L+350],['Statut',L+410]];
   const head=()=>{doc.setFontSize(10);doc.setFont('helvetica','bold');cols.forEach(([h,x])=>doc.text(h,x,Y));Y+=14;doc.setFont('helvetica','normal')};
@@ -801,8 +801,9 @@ $('histWrap').addEventListener('click',e=>{
   if(del){if(e.target.dataset.armed){removeLeave(del)}else{e.target.dataset.armed=1;e.target.textContent='Confirmer ?';setTimeout(()=>{if(e.target.isConnected){delete e.target.dataset.armed;e.target.textContent='Supprimer'}},4000)}}
 });
 $('filters').addEventListener('click',e=>{const f=e.target.dataset.f;if(f){filter=f;renderHist()}});
-$('recapY').addEventListener('change',e=>{recapSel=e.target.value;renderHist()});
-['rFrom','rTo'].forEach(i=>$(i).addEventListener('change',()=>renderHist()));
+$('recapY').addEventListener('change',e=>{recapSel=e.target.value;rttRecapY=null;renderHist()});
+$('sums').addEventListener('click',e=>{const b=e.target.closest('[data-ry]');if(!b)return;rttRecapY=(rttRecapY??recapRange().from.getFullYear())+Number(b.dataset.ry);renderHist()});
+['rFrom','rTo'].forEach(i=>$(i).addEventListener('change',()=>{rttRecapY=null;renderHist()}));
 $('mPrev').addEventListener('click',()=>{gridOff--;selMonth=null;render()});$('mNext').addEventListener('click',()=>{gridOff++;selMonth=null;render()});
 $('frise').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const i=+b.dataset.m;selMonth=selMonth===i?null:i;render();if(selMonth!=null)$('mDetail').scrollIntoView({block:'nearest',behavior:reduce()?'auto':'smooth'})});
 $('yPrev').addEventListener('click',()=>{rttYear=(rttYear??today().getFullYear())-1;render()});
