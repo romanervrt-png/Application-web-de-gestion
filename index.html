@@ -401,7 +401,7 @@ dialog{border-radius:26px;border:0;box-shadow:0 20px 60px #0004}
     <div><label for="sRespNom">Nom de la responsable</label><input id="sRespNom"></div>
     <div><label for="sRtt">RTT par trimestre</label><input type="number" id="sRtt" step="0.5" min="0"></div>
     <div style="grid-column:1/-1"><p class="note" style="margin:6px 0 0"><strong>Solde de départ</strong> : à remplir d'après ta dernière fiche de paie si tu n'as pas saisi tout ton historique.</p></div>
-    <div><label for="sReport">CP reportés</label><input type="number" id="sReport" step="0.01"></div>
+    <div><label for="sReport">CP acquis n-1</label><input type="number" id="sReport" step="0.01"></div>
     <div><label for="sCpBefore">CP pris, non renseigné dans l’appli</label><input type="number" id="sCpBefore" step="0.5" min="0"></div>
     <div><label for="sRttBefore">RTT pris, non renseigné dans l’appli</label><input type="number" id="sRttBefore" step="0.5" min="0"></div>
     <div><label for="sAdj">Ajustement CP</label><input type="number" id="sAdj" step="0.01"></div>
@@ -757,7 +757,7 @@ function recapData(R){
 function renderSums(R){
   const {cp,rtt}=recapData(R);
   const bub=(lbl,v,cls)=>`<div class="sb ${cls}"><b>${v==null?'–':fmt(v)}</b><span>${lbl}</span></div>`;
-  $('sums').innerHTML=`<article class="card sum"><h3>Congés payés</h3><p class="hint">${cp.custom?'Du '+fr(R.from)+' au '+fr(R.to):`Période ${cp.P.label} : ${fr(cp.P.start)} au ${fr(cp.P.end)}${cp.cur?' · à date':cp.futur?' · prévision':''}`}</p><div class="sbs">${bub('acquis',cp.custom?null:cp.acq,'a')}${bub('pris',cp.pris,'p')}${bub('restant',cp.custom?null:cp.rest,'r')}</div><p class="note">${cp.custom?'Acquis et restant se calculent sur une période CP complète (juin à mai).':cp.futur?'Acquis = solde projeté de la période précédente.':`Dont ${fmt(cp.n1)} reportés${cp.anc?', '+fmt(cp.anc)+' d’ancienneté':''} et ${fmt(cp.enc)} ${cp.cur?'en cours d’acquisition':'acquis sur la période'}.`}</p></article>
+  $('sums').innerHTML=`<article class="card sum"><h3>Congés payés</h3><p class="hint">${cp.custom?'Du '+fr(R.from)+' au '+fr(R.to):`Période ${cp.P.label} : ${fr(cp.P.start)} au ${fr(cp.P.end)}${cp.cur?' · à date':cp.futur?' · prévision':''}`}</p><div class="sbs">${bub('acquis',cp.custom?null:cp.acq,'a')}${bub('pris',cp.pris,'p')}${bub('restant',cp.custom?null:cp.rest,'r')}</div><p class="note">${cp.custom?'Acquis et restant se calculent sur une période CP complète (juin à mai).':cp.futur?'Acquis = solde projeté de la période précédente.':`Dont ${fmt(cp.n1)} acquis n-1${cp.anc?', '+fmt(cp.anc)+' d’ancienneté':''} et ${fmt(cp.enc)} ${cp.cur?'en cours d’acquisition':'acquis sur la période'}.`}</p></article>
   <article class="card sum"><h3>RTT</h3><p class="hint">Trimestres commençant du ${fr(R.from)} au ${fr(R.to)}</p><div class="sbs">${bub('acquis',rtt.acq,'a')}${bub('pris',rtt.pos,'p')}${bub('restant',rtt.solde,'r')}</div><p class="note">${rtt.qs.map(q=>q.lbl+' : '+fmt(q.pos)).join(' · ')||'Aucun trimestre dans cette période.'}</p></article>`;
 }
 /* ---------- récap PDF ---------- */
@@ -772,7 +772,7 @@ function buildRecap(){
     rows.forEach(([k,v,n])=>{doc.setFont('helvetica','normal');doc.text(k,L,Y);doc.setFont('helvetica','bold');doc.text(v,L+260,Y,{align:'right'});if(n){doc.setFont('helvetica','normal');doc.setTextColor(110);doc.text(n,L+280,Y);doc.setTextColor(0)}Y+=18});Y+=14};
   if(cp.custom)box(`Congés payés · du ${fr(R.from)} au ${fr(R.to)}`,[['CP pris',fmt(cp.pris),'acquis et restant : voir une période CP complète']]);
   else box(`Congés payés · période du ${fr(cp.P.start)} au ${fr(cp.P.end)}`,[
-    ['CP acquis',fmt(cp.acq),cp.futur?'solde projeté de la période précédente':`dont ${fmt(cp.n1)} reportés${cp.anc?', '+fmt(cp.anc)+' ancienneté':''} et ${fmt(cp.enc)} ${cp.cur?'en cours':'sur la période'}`],
+    ['CP acquis',fmt(cp.acq),cp.futur?'solde projeté de la période précédente':`dont ${fmt(cp.n1)} acquis n-1${cp.anc?', '+fmt(cp.anc)+' ancienneté':''} et ${fmt(cp.enc)} ${cp.cur?'en cours':'sur la période'}`],
     ['CP pris',fmt(cp.pris),''],
     ['CP restant',fmt(cp.rest),cp.cur?'à date':cp.futur?'prévision':'en fin de période']]);
   box(`RTT · trimestres du ${fr(R.from)} au ${fr(R.to)}`,[['RTT acquis',fmt(r.acq),`${fmt(r.full)} sur la période`],['RTT pris',fmt(r.pos),r.qs.map(q=>q.lbl+' : '+fmt(q.pos)).join('  ')],['RTT restant',fmt(r.solde),'']]);
