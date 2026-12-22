@@ -267,6 +267,7 @@ dialog{border-radius:26px;border:0;box-shadow:0 20px 60px #0004}
 .ac{border:1.5px solid #ffe2cb;border-radius:16px;padding:12px;background:#fffaf6}
 .ac b{display:block;font-size:26px;color:#b9480c;line-height:1.1}.ac b small{font-size:14px}.ac span{font-size:13px}
 .ac.on{background:#fff1e4;border-color:#ffb47e}.ac.cur{border-color:#0f5c63;box-shadow:0 0 0 2px #0f5c6333}
+.poserbub{display:flex;justify-content:center;gap:22px;margin:0 0 18px}.poserbub .sb{width:118px;height:118px}.poserbub .sb b{font-size:30px}.poserbub .sb[hidden]{display:none}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -345,6 +346,7 @@ dialog{border-radius:26px;border:0;box-shadow:0 20px 60px #0004}
 <div class="wrap">
   <section class="strip" aria-labelledby="poserT">
     <h2 id="poserT" class="sr">Poser des jours</h2>
+    <div class="sbs poserbub" id="poserBub"><div class="sb r"><b id="pbCp">–</b><span>CP restants</span></div><div class="sb a" id="pbRttW"><b id="pbRtt">–</b><span>RTT restants</span></div></div>
     <form id="req" class="card" novalidate>
       <div class="types" role="radiogroup" aria-label="Type d'absence">
         <label><input type="radio" name="type" id="tCP" value="CP" checked> Congés payés</label>
@@ -544,6 +546,7 @@ function render(){
   $('cpDetail').innerHTML=[['var(--sky)','Acquis disponibles',segA],['var(--soft)','En cours d’acquisition',segE],['var(--ink)','Posés',c.pos]].map(([col,lbl,v])=>`<div><span><i style="background:${col}"></i>${lbl}</span><b>${fmt(v)} j</b></div>`).join('');
   $('cpBar').innerHTML=`<i style="width:${segA/base*100}%;background:var(--sky)"></i><i style="width:${segE/base*100}%;background:var(--soft)"></i><i style="width:${c.pos/base*100}%;background:var(--ink)"></i>`;
   // RTT
+  const noRtt=Number(s.rttQ)===0;$('pbRttW').hidden=noRtt;$('pbRtt').textContent=fmt(rttYearState(t.getFullYear()).solde);$('pbCp').textContent=fmt(c.solde);$('hbRtt').closest('.cslide').hidden=noRtt;$('rttCard').hidden=noRtt;$('tRTT').closest('label').hidden=noRtt;if(noRtt&&$('tRTT').checked){$('tCP').checked=true}if(typeof buildSlides==='function')buildSlides();
   const y=rttYear??t.getFullYear(),r=rttYearState(y);
   $('yLbl').textContent=y;
   $('rttHint').textContent=`${fmt(s.rttQ)} RTT par trimestre civil, acquis le 1er jour du trimestre`+` · à poser avant le 31/12/${y}.`;
@@ -566,7 +569,7 @@ function render(){
 const typeLbl=l=>l.type==='AUTRE'?(l.label||'Autre'):l.type==='CP'?'CP':'RTT';
 const ST={demandee:'Demandée',validee:'Validée',refusee:'Refusée'};
 function renderHist(){
-  const fs=['tous','CP','RTT','AUTRE'];
+  const fs=Number(settings.rttQ)===0?['tous','CP','AUTRE']:['tous','CP','RTT','AUTRE'];if(!fs.includes(filter))filter='tous';
   $('filters').innerHTML=fs.map(f=>`<button class="small" data-f="${f}" aria-pressed="${filter===f}">${f==='tous'?'Tout':f==='AUTRE'?'Autres':f}</button>`).join('');
   const R=recapRange();renderSums(R);$('histY').textContent=R.short;
   const rows=leaves.filter(l=>(filter==='tous'||l.type===filter)&&inRange(l,R)).sort((a,b)=>b.start.localeCompare(a.start));
@@ -757,15 +760,14 @@ function recapData(R){
 function renderSums(R){
   const {cp,rtt}=recapData(R);
   const bub=(lbl,v,cls)=>`<div class="sb ${cls}"><b>${v==null?'–':fmt(v)}</b><span>${lbl}</span></div>`;
-  $('sums').innerHTML=`<article class="card sum"><h3>Congés payés</h3><p class="hint">${cp.custom?'Du '+fr(R.from)+' au '+fr(R.to):`Période ${cp.P.label} : ${fr(cp.P.start)} au ${fr(cp.P.end)}${cp.cur?' · à date':cp.futur?' · prévision':''}`}</p><div class="sbs">${bub('acquis',cp.custom?null:cp.acq,'a')}${bub('pris',cp.pris,'p')}${bub('restant',cp.custom?null:cp.rest,'r')}</div><p class="note">${cp.custom?'Acquis et restant se calculent sur une période CP complète (juin à mai).':cp.futur?'Acquis = solde projeté de la période précédente.':`Dont ${fmt(cp.n1)} acquis n-1${cp.anc?', '+fmt(cp.anc)+' d’ancienneté':''} et ${fmt(cp.enc)} ${cp.cur?'en cours d’acquisition':'acquis sur la période'}.`}</p></article>
-  <article class="card sum"><div class="mhead"><button type="button" class="ybtn" data-ry="-1" aria-label="Année RTT précédente">‹</button><h3>RTT ${rtt.y}</h3><button type="button" class="ybtn" data-ry="1" aria-label="Année RTT suivante">›</button></div><p class="hint" style="text-align:center">Du 01/01/${rtt.y} au 31/12/${rtt.y}</p><div class="sbs">${bub('acquis',rtt.acq,'a')}${bub('pris',rtt.pos,'p')}${bub('restant',rtt.solde,'r')}</div><p class="note">${rtt.qs.map(q=>q.lbl+' : '+fmt(q.pos)).join(' · ')||'Aucun trimestre dans cette période.'}</p></article>`;
+  $('sums').innerHTML=`<article class="card sum"><h3>Congés payés</h3><p class="hint">${cp.custom?'Du '+fr(R.from)+' au '+fr(R.to):`Période ${cp.P.label} : ${fr(cp.P.start)} au ${fr(cp.P.end)}${cp.cur?' · à date':cp.futur?' · prévision':''}`}</p><div class="sbs">${bub('acquis',cp.custom?null:cp.acq,'a')}${bub('pris',cp.pris,'p')}${bub('restant',cp.custom?null:cp.rest,'r')}</div><p class="note">${cp.custom?'Acquis et restant se calculent sur une période CP complète (juin à mai).':cp.futur?'Acquis = solde projeté de la période précédente.':`Dont ${fmt(cp.n1)} acquis n-1${cp.anc?', '+fmt(cp.anc)+' d’ancienneté':''} et ${fmt(cp.enc)} ${cp.cur?'en cours d’acquisition':'acquis sur la période'}.`}</p></article>${Number(settings.rttQ)===0?'':`  <article class="card sum"><div class="mhead"><button type="button" class="ybtn" data-ry="-1" aria-label="Année RTT précédente">‹</button><h3>RTT ${rtt.y}</h3><button type="button" class="ybtn" data-ry="1" aria-label="Année RTT suivante">›</button></div><p class="hint" style="text-align:center">Du 01/01/${rtt.y} au 31/12/${rtt.y}</p><div class="sbs">${bub('acquis',rtt.acq,'a')}${bub('pris',rtt.pos,'p')}${bub('restant',rtt.solde,'r')}</div><p class="note">${rtt.qs.map(q=>q.lbl+' : '+fmt(q.pos)).join(' · ')||'Aucun trimestre dans cette période.'}</p></article>`}`;
 }
 /* ---------- récap PDF ---------- */
 function buildRecap(){
   const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:'a4'});const s=settings,t=today(),R=recapRange(),D=recapData(R),cp=D.cp,r=D.rtt;
   const name=[s.prenom,(s.nom||'').toUpperCase()].filter(Boolean).join(' ');
   let Y=60;const L=50,W=495;
-  doc.setFont('helvetica','bold');doc.setFontSize(20);doc.text('Récapitulatif congés CP et RTT',L,Y);Y+=22;
+  doc.setFont('helvetica','bold');doc.setFontSize(20);doc.text(Number(s.rttQ)===0?'Récapitulatif congés CP':'Récapitulatif congés CP et RTT',L,Y);Y+=22;
   doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(90);
   doc.text(`${name} · ${s.societe||''} · ${s.service||''} · entrée le ${fr(s.entry)} · édité le ${fr(t)}`,L,Y);Y+=18;doc.text('Période : '+R.label,L,Y);Y+=28;doc.setTextColor(0);
   const box=(title,rows)=>{doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(title,L,Y);Y+=8;doc.setDrawColor(10,37,64);doc.setLineWidth(1);doc.line(L,Y,L+W,Y);Y+=18;doc.setFontSize(11);
@@ -775,7 +777,7 @@ function buildRecap(){
     ['CP acquis',fmt(cp.acq),cp.futur?'solde projeté de la période précédente':`dont ${fmt(cp.n1)} acquis n-1${cp.anc?', '+fmt(cp.anc)+' ancienneté':''} et ${fmt(cp.enc)} ${cp.cur?'en cours':'sur la période'}`],
     ['CP pris',fmt(cp.pris),''],
     ['CP restant',fmt(cp.rest),cp.cur?'à date':cp.futur?'prévision':'en fin de période']]);
-  box(`RTT · année ${r.y} : du 01/01/${r.y} au 31/12/${r.y}`,[['RTT acquis',fmt(r.acq),`${fmt(r.full)} sur l'année`],['RTT pris',fmt(r.pos),r.qs.map(q=>q.lbl+' : '+fmt(q.pos)).join('  ')],['RTT restant',fmt(r.solde),'']]);
+  if(Number(s.rttQ)!==0)box(`RTT · année ${r.y} : du 01/01/${r.y} au 31/12/${r.y}`,[['RTT acquis',fmt(r.acq),`${fmt(r.full)} sur l'année`],['RTT pris',fmt(r.pos),r.qs.map(q=>q.lbl+' : '+fmt(q.pos)).join('  ')],['RTT restant',fmt(r.solde),'']]);
   doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text('Absences posées',L,Y);Y+=8;doc.line(L,Y,L+W,Y);Y+=16;
   const cols=[['Type',L],['Du',L+150],['Au',L+250],['Jours',L+350],['Statut',L+410]];
   const head=()=>{doc.setFontSize(10);doc.setFont('helvetica','bold');cols.forEach(([h,x])=>doc.text(h,x,Y));Y+=14;doc.setFont('helvetica','normal')};
@@ -785,7 +787,7 @@ function buildRecap(){
     const v=[typeLbl(l)+(l.imputeQ?' ('+l.imputeQ.replace('-',' ')+')':''),fr(l.start)+(l.half?' ½':''),fr(l.end||l.start),fmt(daysOf(l)),ST[l.status]||''];
     cols.forEach(([,x],i)=>doc.text(String(v[i]),x,Y));Y+=15;
     if(l.type==='AUTRE'&&l.comment){doc.setFont('helvetica','italic');doc.setTextColor(90);const t=doc.splitTextToSize('Commentaire : '+l.comment,W-12);t.forEach(x=>{if(Y>790){doc.addPage();Y=60}doc.text(x,L+12,Y);Y+=13});Y+=2;doc.setFont('helvetica','normal');doc.setTextColor(0)}});
-  doc.setFontSize(8);doc.setTextColor(120);doc.text('Jours ouvrés (lundi-vendredi hors fériés). CP acquis au prorata de la présence, arrondis au jour supérieur à la clôture ; RTT : '+fmt(s.rttQ)+' par trimestre civil.',L,815);
+  doc.setFontSize(8);doc.setTextColor(120);doc.text('Jours ouvrés (lundi-vendredi hors fériés). CP acquis au prorata de la présence, arrondis au jour supérieur à la clôture'+(Number(s.rttQ)===0?'.':' ; RTT : '+fmt(s.rttQ)+' par trimestre civil.'),L,815);
   return doc.output('blob');
 }
 $('recapBtn').addEventListener('click',async()=>{
@@ -845,14 +847,13 @@ function show(){
 addEventListener('hashchange',show);addEventListener('popstate',show);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b||b.classList.contains('cslide'))return;go(b.dataset.nav,b.dataset.target)});
 /* carrousel de bulles */
-const car=$('carousel'),slides=[...car.querySelectorAll('.cslide')];let curSlide=1;
-$('dots').innerHTML=slides.map((_,i)=>`<button type="button" aria-label="Bulle ${i+1}"></button>`).join('');
-const dots=[...$('dots').children];
+const car=$('carousel'),allSlides=[...car.querySelectorAll('.cslide')];let slides=[],dots=[],curSlide=1,slideKey='';
+function buildSlides(){const k=allSlides.map(x=>x.hidden?0:1).join('');if(k===slideKey)return;const keep=slides[curSlide];slideKey=k;slides=allSlides.filter(x=>!x.hidden);$('dots').innerHTML=slides.map((_,i)=>`<button type="button" aria-label="Bulle ${i+1}"></button>`).join('');dots=[...$('dots').children];dots.forEach((d,i)=>d.addEventListener('click',()=>centerSlide(i)));const cp=slides.findIndex(x=>x.dataset.target==='cpCard');curSlide=keep&&slides.includes(keep)?slides.indexOf(keep):Math.max(cp,0);requestAnimationFrame(()=>{centerSlide(curSlide,false);paint()})}
 function centerSlide(i,smooth=true){curSlide=Math.max(0,Math.min(slides.length-1,i));if(!car.clientWidth)return;const sl=slides[curSlide];car.scrollTo({left:sl.offsetLeft-(car.clientWidth-sl.offsetWidth)/2,behavior:smooth&&!reduce()?'smooth':'auto'})}
 function paint(){if(!car.clientWidth)return;const c=car.scrollLeft+car.clientWidth/2;let best=0,bd=1e9;slides.forEach((sl,i)=>{const d=Math.abs(sl.offsetLeft+sl.offsetWidth/2-c);if(d<bd){bd=d;best=i}const k=Math.min(d/(sl.offsetWidth+20),1);sl.style.transform=`scale(${1-k*0.3})`;sl.style.opacity=String(1-k*0.25)});slides.forEach((sl,i)=>sl.classList.toggle('active',i===best));dots.forEach((d,i)=>d.classList.toggle('on',i===best));curSlide=best}
 car.addEventListener('scroll',()=>requestAnimationFrame(paint),{passive:true});
-slides.forEach((sl,i)=>sl.addEventListener('click',()=>{if(i!==curSlide||!sl.classList.contains('active')){centerSlide(i);return}go(sl.dataset.nav,sl.dataset.target)}));
-dots.forEach((d,i)=>d.addEventListener('click',()=>centerSlide(i)));
+allSlides.forEach(sl=>sl.addEventListener('click',()=>{const i=slides.indexOf(sl);if(i!==curSlide||!sl.classList.contains('active')){centerSlide(i);return}go(sl.dataset.nav,sl.dataset.target)}));
+buildSlides();
 $('cPrev').addEventListener('click',()=>centerSlide(curSlide-1));$('cNext').addEventListener('click',()=>centerSlide(curSlide+1));
 car.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();centerSlide(curSlide-1)}if(e.key==='ArrowRight'){e.preventDefault();centerSlide(curSlide+1)}});
 new ResizeObserver(()=>{centerSlide(curSlide,false);paint()}).observe(car);
