@@ -268,6 +268,7 @@ dialog{border-radius:26px;border:0;box-shadow:0 20px 60px #0004}
 .ac b{display:block;font-size:26px;color:#b9480c;line-height:1.1}.ac b small{font-size:14px}.ac span{font-size:13px}
 .ac.on{background:#fff1e4;border-color:#ffb47e}.ac.cur{border-color:#0f5c63;box-shadow:0 0 0 2px #0f5c6333}
 .poserbub{display:flex;justify-content:center;gap:22px;margin:0 0 18px}.poserbub .sb{width:118px;height:118px}.poserbub .sb b{font-size:30px}.poserbub .sb[hidden]{display:none}
+.sync{margin-top:18px}.sync h3{margin:0 0 6px}.linkbtn{all:unset;cursor:pointer;color:#b9480c;text-decoration:underline;font-size:14px;padding:8px 4px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -410,6 +411,19 @@ dialog{border-radius:26px;border:0;box-shadow:0 20px 60px #0004}
   </form>
   <div class="anc" id="ancBox"><div class="anch"><span class="ancn">+</span><strong>Congés d'ancienneté</strong><span class="note">1 jour ouvré de plus tous les 5 ans, ajouté automatiquement au 1er juin</span></div><div class="ancs" id="ancScale"></div><p class="note" id="ancNow" hidden></p></div>
   <div class="actions"><button class="main" id="saveSettings">Enregistrer</button><button id="closeSet">Annuler</button></div>
+  </div>
+  <div class="card sync" id="syncBox" hidden>
+    <h3>Mes appareils</h3>
+    <div id="syncIn">
+      <p class="hint">Connecte-toi pour retrouver tes congés sur ton téléphone, ta tablette et ton ordinateur. Tes congés déjà saisis sont conservés et réunis.</p>
+      <div class="form"><div><label for="syncMail">E-mail</label><input type="email" id="syncMail" autocomplete="username"></div><div><label for="syncPass">Mot de passe</label><input type="password" id="syncPass" autocomplete="current-password"></div></div>
+      <p class="note" id="syncErr" role="alert" style="color:var(--alert)"></p>
+      <div class="actions"><button type="button" class="main" id="syncLogin">Se connecter</button><button type="button" id="syncNew">Créer mon compte</button><button type="button" class="linkbtn" id="syncReset">Mot de passe oublié</button></div>
+    </div>
+    <div id="syncOut" hidden>
+      <p><strong>Connecté</strong> : <span id="syncWho"></span><br><span class="note" id="syncWhen"></span></p>
+      <div class="actions"><button type="button" id="syncLogout">Se déconnecter</button></div>
+    </div>
   </div>
   <p class="note" id="saveState">Données : chargement…</p>
 </div>
@@ -860,30 +874,87 @@ new ResizeObserver(()=>{centerSlide(curSlide,false);paint()}).observe(car);
 show();
 /* ---------- stockage ---------- */
 const LK='conges-cache-v1';
-function cache(){try{localStorage.setItem(LK,JSON.stringify({settings,leaves}))}catch{}}
-function fromCache(){try{const c=JSON.parse(localStorage.getItem(LK)||'null');if(c){settings={...DEF,...c.settings};leaves=c.leaves||[]}}catch{}}
+let deleted={};   // id -> date de suppression (pour la synchro)
+function cache(){try{localStorage.setItem(LK,JSON.stringify({settings,leaves,deleted}))}catch{}}
+function fromCache(){try{const c=JSON.parse(localStorage.getItem(LK)||'null');if(c){settings={...DEF,...c.settings};leaves=c.leaves||[];deleted=c.deleted||{}}}catch{}}
 async function putLeave(l){
-  const i=leaves.findIndex(x=>x.id===l.id);if(i>=0)leaves[i]=l;else leaves.push(l);render();cache();
-  if(db){try{await db.doc('leaves/'+l.id).set(l)}catch(e){toast('Enregistrement en ligne impossible');console.warn(e)}}
+  l={...l,_u:Date.now()};
+  const i=leaves.findIndex(x=>x.id===l.id);if(i>=0)leaves[i]=l;else leaves.push(l);render();cache();sync.push();
 }
 async function removeLeave(id){
-  leaves=leaves.filter(x=>x.id!==id);render();cache();
-  if(db){try{await db.doc('leaves/'+id).delete()}catch(e){toast('Suppression en ligne impossible')}}
+  leaves=leaves.filter(x=>x.id!==id);deleted[id]=Date.now();render();cache();sync.push();
 }
 async function putSettings(n){
-  settings=n;render();cache();
-  if(db){try{await db.doc('settings/main').set(n)}catch(e){toast('Enregistrement en ligne impossible')}}
+  settings={...n,_u:Date.now()};render();cache();sync.push();
+}
+/* ---------- synchronisation entre appareils (Firebase) ---------- */
+// Renseigner ici la configuration du projet Firebase (Paramètres du projet > Vos applications > Config).
+const FB_CONFIG=null;
+const FB_VER='13.5.1';
+function mergeState(a,b){ // a = local, b = distant ; rien n'est perdu
+  const del={...(a.deleted||{})};for(const[k,v]of Object.entries(b.deleted||{}))del[k]=Math.max(del[k]||0,v);
+  const m=new Map();
+  for(const l of (b.leaves||[]))m.set(l.id,l);
+  for(const l of (a.leaves||[])){const o=m.get(l.id);if(!o||(l._u||0)>(o._u||0))m.set(l.id,l)}
+  const lv=[...m.values()].filter(l=>!(del[l.id]&&del[l.id]>=(l._u||0)));
+  const sa=a.settings||{},sb=b.settings||{};
+  let st;if((sa._u||0)!==(sb._u||0))st=(sa._u||0)>(sb._u||0)?sa:sb;else st=sb.nom?sb:sa;
+  return{settings:{...DEF,...st},leaves:lv,deleted:del};
+}
+const same=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
+const sync={user:null,ref:null,last:null,timer:null,remote:null,
+  ready(){return !!FB_CONFIG},
+  async load(){
+    if(window.firebase?.firestore)return;
+    for(const f of ['app','auth','firestore'])await new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src=`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-${f}-compat.js`;sc.onload=ok;sc.onerror=ko;document.head.append(sc)});
+    firebase.initializeApp(FB_CONFIG);
+    if(window.FB_EMU){firebase.auth().useEmulator(FB_EMU.auth);firebase.firestore().useEmulator(FB_EMU.host,FB_EMU.fs)}
+  },
+  async start(){
+    if(!this.ready()){syncUI();return}
+    try{await this.load()}catch(e){this.err='Service de synchronisation injoignable (pas de réseau ?)';syncUI();return}
+    firebase.auth().onAuthStateChanged(u=>{
+      this.user=u;if(this.unsub){this.unsub();this.unsub=null}
+      if(u){this.ref=firebase.firestore().collection('users').doc(u.uid);
+        this.unsub=this.ref.onSnapshot(snap=>{this.remote=snap.exists?snap.data():{};this.apply()},e=>{this.err='Lecture en ligne impossible ('+(e.code||'erreur')+')';syncUI()});
+      }else{this.ref=null;this.remote=null}
+      syncUI();
+    });
+  },
+  apply(){ // fusionne le distant avec le local puis renvoie si besoin
+    const loc={settings,leaves,deleted},m=mergeState(loc,this.remote||{});
+    if(!same({settings,leaves,deleted},m)){settings=m.settings;leaves=m.leaves;deleted=m.deleted;render();cache();if(location.hash==='#profil'&&!document.getElementById('setForm').contains(document.activeElement))fillSettings()}
+    const r=this.remote||{};
+    if(!same({settings:{...DEF,...(r.settings||{})},leaves:r.leaves||[],deleted:r.deleted||{}},m))this.write(m);else{this.last=new Date();this.err=null;syncUI()}
+  },
+  push(){if(!this.ref)return;clearTimeout(this.timer);this.timer=setTimeout(()=>this.apply(),400)},
+  async write(m){try{await this.ref.set({settings:m.settings,leaves:m.leaves,deleted:m.deleted,v:1});this.last=new Date();this.err=null}catch(e){this.err='Enregistrement en ligne impossible ('+(e.code||'erreur')+')'}syncUI()},
+};
+function syncUI(){
+  const box=$('syncBox');if(!box)return;
+  box.hidden=!sync.ready();
+  const u=sync.user;$('syncIn').hidden=!!u;$('syncOut').hidden=!u;
+  if(u){$('syncWho').textContent=u.email;$('syncWhen').textContent=sync.err||(sync.last?'Synchronisé à '+sync.last.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'Synchronisation…')}
+  $('syncErr').textContent=!u&&sync.err?sync.err:'';
+  $('saveState').textContent=u?'Données : enregistrées sur cet appareil et synchronisées avec ton compte '+u.email+'.':'Données : enregistrées dans ce navigateur uniquement.'+(sync.ready()?' Connecte-toi dans Profil pour les retrouver sur tous tes appareils.':' Elles restent sur cet appareil et ne sont envoyées nulle part.');
+}
+const AUTHMSG={'auth/invalid-email':'Adresse e-mail invalide.','auth/missing-password':'Saisis un mot de passe.','auth/weak-password':'Mot de passe trop court (6 caractères minimum).','auth/email-already-in-use':'Un compte existe déjà avec cette adresse : utilise « Se connecter ».','auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/invalid-login-credentials':'E-mail ou mot de passe incorrect.','auth/wrong-password':'E-mail ou mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cette adresse : utilise « Créer mon compte ».','auth/too-many-requests':'Trop d’essais, réessaie dans quelques minutes.','auth/network-request-failed':'Pas de connexion internet.'};
+async function authDo(kind){
+  const em=$('syncMail').value.trim(),pw=$('syncPass').value;sync.err=null;
+  try{const a=firebase.auth();
+    if(kind==='in')await a.signInWithEmailAndPassword(em,pw);
+    else if(kind==='new')await a.createUserWithEmailAndPassword(em,pw);
+    else{await a.sendPasswordResetEmail(em);toast('E-mail de réinitialisation envoyé à '+em);return}
+    $('syncPass').value='';toast(kind==='new'?'Compte créé : tes congés sont synchronisés':'Connecté : synchronisation en cours');
+  }catch(e){sync.err=AUTHMSG[e.code]||('Erreur : '+(e.code||e.message));syncUI()}
 }
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2600)}
 
 fromCache();render();if(location.hash==="#profil")fillSettings();
-(async()=>{
-  const timer=setTimeout(()=>{$('saveState').textContent='Données : connexion lente, affichage depuis ce navigateur.'},10000);
-  try{db=await window.claude?.use?.('db')}catch{db=null}
-  if(!db){clearTimeout(timer);$('saveState').textContent='Données : enregistrées dans ce navigateur uniquement. Elles restent sur cet ordinateur et ne sont envoyées nulle part.';if(!settings.nom)go('profil');return}
-  db.collection('leaves').onSnapshot(snap=>{clearTimeout(timer);leaves=snap.docs.map(d=>({...d.data(),id:d.id}));$('saveState').textContent='Données : enregistrées en ligne, retrouvées sur tous tes appareils.';render();cache()},err=>{clearTimeout(timer);$('saveState').textContent='Données : lecture en ligne impossible ('+(err?.code||'erreur')+').'});
-  db.doc('settings/main').onSnapshot(snap=>{if(snap.exists){settings={...DEF,...snap.data()};render();cache()}},()=>{});
-})();
+syncUI();if(!settings.nom)go('profil');
+$('syncLogin').addEventListener('click',()=>authDo('in'));$('syncNew').addEventListener('click',()=>authDo('new'));$('syncReset').addEventListener('click',()=>authDo('reset'));
+$('syncLogout').addEventListener('click',async()=>{await firebase.auth().signOut();toast('Déconnecté : tes congés restent sur cet appareil')});
+sync.start();
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
